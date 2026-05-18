@@ -1,0 +1,119 @@
+<app-header title="Estadísticas"></app-header>
+
+<ion-content>
+
+  <ion-refresher slot="fixed" (ionRefresh)="onRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <ion-segment [value]="activeTab()" (ionChange)="onTabChange($event)" aria-label="Sección de estadísticas">
+    <ion-segment-button value="trends">
+      <ion-label>Tendencias</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="distribution">
+      <ion-label>Distribución</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="correlations">
+      <ion-label>Correlaciones</ion-label>
+    </ion-segment-button>
+  </ion-segment>
+
+  <div class="ion-padding">
+
+    @if (isLoading()) {
+      <app-skeleton-loader [lines]="5"></app-skeleton-loader>
+    }
+
+    <!-- Tendencias -->
+    @if (!isLoading() && activeTab() === 'trends') {
+
+      @if (trendsData()) {
+        <div class="period-toggle">
+          <ion-button
+            [fill]="trendPeriod() === 'week' ? 'solid' : 'outline'"
+            size="small"
+            (click)="setTrendPeriod('week')">
+            Semana
+          </ion-button>
+          <ion-button
+            [fill]="trendPeriod() === 'month' ? 'solid' : 'outline'"
+            size="small"
+            (click)="setTrendPeriod('month')">
+            Mes
+          </ion-button>
+        </div>
+        <div class="chart-container">
+          <canvas baseChart
+            [data]="lineChartData()"
+            [options]="lineChartOptions"
+            type="line"
+            aria-label="Gráfico de tendencias de riesgo">
+          </canvas>
+        </div>
+      } @else {
+        <div class="empty-state ion-text-center">
+          <ion-icon name="trending-up-outline" class="empty-icon"></ion-icon>
+          <p>Sin datos de tendencias disponibles.</p>
+        </div>
+      }
+    }
+
+    <!-- Distribución -->
+    @if (!isLoading() && activeTab() === 'distribution') {
+
+      @if (distributionData()) {
+        <div class="chart-container chart-container--doughnut">
+          <canvas baseChart
+            [data]="doughnutChartData()"
+            [options]="doughnutChartOptions"
+            type="doughnut"
+            aria-label="Gráfico de distribución de resultados">
+          </canvas>
+        </div>
+        <div class="dist-legend">
+          <div class="legend-item">
+            <span class="dot green"></span> Verde: {{ distributionData()!.Green }}
+          </div>
+          <div class="legend-item">
+            <span class="dot yellow"></span> Amarillo: {{ distributionData()!.Yellow }}
+          </div>
+          <div class="legend-item">
+            <span class="dot red"></span> Rojo: {{ distributionData()!.Red }}
+          </div>
+        </div>
+      } @else {
+        <div class="empty-state ion-text-center">
+          <ion-icon name="pie-chart-outline" class="empty-icon"></ion-icon>
+          <p>Sin datos de distribución disponibles.</p>
+        </div>
+      }
+    }
+
+    <!-- Correlaciones -->
+    @if (!isLoading() && activeTab() === 'correlations') {
+
+      @if (correlations().length > 0) {
+        <ion-list>
+          @for (item of correlations(); track item.factor) {
+            <ion-item>
+              <ion-label class="ion-text-wrap">
+                <h3>{{ item.factor }}</h3>
+                <p>{{ item.description }}</p>
+              </ion-label>
+              <ion-badge slot="end" [color]="impactColor(item.impact)">
+                {{ item.impact }}
+              </ion-badge>
+            </ion-item>
+          }
+        </ion-list>
+      } @else {
+        <div class="empty-state ion-text-center">
+          <ion-icon name="stats-chart-outline" class="empty-icon"></ion-icon>
+          <p>Sin datos de correlaciones disponibles.</p>
+        </div>
+      }
+    }
+
+  </div>
+
+</ion-content>

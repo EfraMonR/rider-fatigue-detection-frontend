@@ -1,0 +1,90 @@
+<app-header title="Historial"></app-header>
+
+<ion-content>
+
+  <ion-refresher slot="fixed" (ionRefresh)="onRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Filtros -->
+  <div class="filters ion-padding-horizontal ion-padding-top">
+
+    @if (availableTags().length > 0) {
+      <div class="tag-chips">
+        @for (tag of availableTags(); track tag) {
+          <ion-chip
+            [class.active]="selectedTags().includes(tag)"
+            (click)="toggleTag(tag)">
+            {{ tag }}
+          </ion-chip>
+        }
+      </div>
+    }
+
+    <div class="date-row">
+      <ion-item lines="none" class="date-item">
+        <ion-input
+          label="Desde"
+          labelPlacement="stacked"
+          type="date"
+          [value]="dateFrom()"
+          (ionChange)="onDateFromChange($event)"
+          aria-label="Fecha desde">
+        </ion-input>
+      </ion-item>
+      <ion-item lines="none" class="date-item">
+        <ion-input
+          label="Hasta"
+          labelPlacement="stacked"
+          type="date"
+          [value]="dateTo()"
+          (ionChange)="onDateToChange($event)"
+          aria-label="Fecha hasta">
+        </ion-input>
+      </ion-item>
+    </div>
+
+  </div>
+
+  <!-- Lista -->
+  @if (isLoading() && items().length === 0) {
+    <app-skeleton-loader [lines]="6" class="ion-padding"></app-skeleton-loader>
+  }
+
+  @if (items().length > 0) {
+    <ion-list>
+      @for (item of items(); track item.session_id) {
+        <ion-item button detail [routerLink]="'/history/' + item.session_id">
+          <div slot="start" class="tl-mini">
+            <app-traffic-light [color]="item.traffic_light"></app-traffic-light>
+          </div>
+          <ion-label>
+            <h3>{{ item.verdict === 'Fit' ? 'Apto' : 'No apto' }} — {{ stressLabel(item.stress_level) }}</h3>
+            <p>{{ item.created_at | date:'dd/MM/yyyy HH:mm' }}</p>
+            @if (item.tags?.length) {
+              <p class="item-tags">{{ item.tags.join(' · ') }}</p>
+            }
+          </ion-label>
+          <ion-note slot="end" class="confidence">{{ item.confidence_score }}%</ion-note>
+        </ion-item>
+      }
+    </ion-list>
+  }
+
+  <!-- Estado vacío -->
+  @if (!isLoading() && items().length === 0) {
+    <div class="empty-state ion-padding ion-text-center">
+      <ion-icon name="time-outline" class="empty-icon"></ion-icon>
+      <h3>Sin resultados</h3>
+      <p>{{ hasFilters() ? 'No hay análisis con los filtros seleccionados.' : 'Los análisis aparecerán aquí después de tu primera sesión.' }}</p>
+      @if (hasFilters()) {
+        <ion-button fill="outline" (click)="clearFilters()">Limpiar filtros</ion-button>
+      }
+    </div>
+  }
+
+  <ion-infinite-scroll (ionInfinite)="loadMore($event)" [disabled]="!hasMore()">
+    <ion-infinite-scroll-content loadingText="Cargando más..."></ion-infinite-scroll-content>
+  </ion-infinite-scroll>
+
+</ion-content>
