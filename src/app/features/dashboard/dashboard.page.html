@@ -1,0 +1,43 @@
+<app-header title="Inicio"></app-header>
+
+<ion-content>
+
+  <ion-refresher slot="fixed" (ionRefresh)="onRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  @if (auth.profileStatus() === 'calibrating') {
+    <div class="calibration-banner" role="status" aria-live="polite">
+      <ion-icon name="information-circle-outline"></ion-icon>
+      <span>
+        Estableciendo tu perfil. Resultados preliminares
+        ({{ auth.sessionCount() }}/5 sesiones).
+      </span>
+    </div>
+  }
+
+  <div class="ion-padding">
+
+    @if (isLoading()) {
+      <app-skeleton-loader [lines]="4"></app-skeleton-loader>
+    }
+
+    @if (!isLoading() && latestResult()) {
+      <h3 class="section-title">Último análisis</h3>
+      <app-result-card [result]="latestResult()!"></app-result-card>
+    }
+
+    @if (!isLoading() && !latestResult()) {
+      <div class="empty-state">
+        <ion-icon name="pulse-outline" class="empty-icon"></ion-icon>
+        <h3>Sin análisis recientes</h3>
+        <p>Cargá tu primer archivo o ingresá datos manualmente en la pestaña Análisis.</p>
+        <ion-button [routerLink]="'/tabs/upload'" fill="outline">
+          Ir a Análisis
+        </ion-button>
+      </div>
+    }
+
+  </div>
+
+</ion-content>
