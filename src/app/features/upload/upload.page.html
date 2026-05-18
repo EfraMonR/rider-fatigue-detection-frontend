@@ -1,0 +1,60 @@
+<app-header title="Análisis"></app-header>
+
+<ion-content class="ion-padding">
+
+  <ion-segment [value]="activeSegment()" (ionChange)="onSegmentChange($event)" aria-label="Modo de análisis">
+    <ion-segment-button value="file">
+      <ion-label>Archivo</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="manual">
+      <ion-label>Manual</ion-label>
+    </ion-segment-button>
+  </ion-segment>
+
+  <div class="segment-content">
+
+    @if (activeSegment() === 'file') {
+      <app-dropzone
+        accept=".csv,.json"
+        [maxSizeMB]="10"
+        (fileSelected)="onFileSelected($event)">
+      </app-dropzone>
+
+      @if (pendingFile()) {
+        <ion-button
+          expand="block"
+          class="analyze-btn"
+          [disabled]="isLoading()"
+          (click)="submitFileAnalysis()">
+          @if (isLoading()) {
+            <ion-spinner name="crescent" slot="start"></ion-spinner>
+            Analizando...
+          } @else {
+            <ion-icon name="pulse-outline" slot="start"></ion-icon>
+            Analizar archivo
+          }
+        </ion-button>
+      }
+    }
+
+    @if (activeSegment() === 'manual') {
+      <app-manual-form
+        [isLoading]="isLoading()"
+        (submitForm)="onManualSubmit($event)">
+      </app-manual-form>
+    }
+
+    @if (isLoading() && activeSegment() === 'file') {
+      <div class="analyzing-overlay" role="status" aria-live="polite">
+        <ion-spinner name="crescent"></ion-spinner>
+        <p>Analizando datos...</p>
+      </div>
+    }
+
+    @if (result()) {
+      <app-result-card [result]="result()!"></app-result-card>
+    }
+
+  </div>
+
+</ion-content>

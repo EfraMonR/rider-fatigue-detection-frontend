@@ -11,6 +11,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
           ? 'NETWORK_ERROR'
           : (error.error?.error_code ?? 'SERVER_UNAVAILABLE'),
         message: error.message,
+        details: error.error as Record<string, unknown>,
       };
       return throwError(() => appError);
     })

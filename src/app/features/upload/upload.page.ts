@@ -1,14 +1,159 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { IonHeader, IonToolbar, IonTitle, IonContent } from '@ionic/angular/standalone';
+import { Component, ChangeDetectionStrategy, signal, inject } from '@angular/core';
+import {
+  IonContent, IonSegment, IonSegmentButton, IonLabel,
+  IonButton, IonSpinner, IonIcon, ModalController,
+} from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import { pulseOutline } from 'ionicons/icons';
+import { AppHeaderComponent } from '../../shared/components/app-header/app-header.component';
+import { DropzoneComponent } from './dropzone/dropzone.component';
+import { ManualFormComponent, ManualFormValue } from './manual-form/manual-form.component';
+import { ColumnSelectorComponent } from './column-selector/column-selector.component';
+import { ResultCardComponent } from '../analysis/result-card/result-card.component';
+import { AnalysisService } from '../analysis/analysis.service';
+import { AnalysisResult } from '../analysis/analysis.types';
+import { GeolocationService } from '../../core/native/geolocation.service';
+import { NotificationService } from '../../core/notifications/notification.service';
+import { getErrorMessage } from '../../core/errors/error-dictionary';
+import { AppError } from '../../core/errors/app-error';
 
 @Component({
   selector: 'app-upload',
-  template: `
-    <ion-header><ion-toolbar><ion-title>Análisis</ion-title></ion-toolbar></ion-header>
-    <ion-content class="ion-padding"><p>Upload — Fase 4</p></ion-content>
-  `,
+  templateUrl: './upload.page.html',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonHeader, IonToolbar, IonTitle, IonContent],
+  imports: [
+    IonContent, IonSegment, IonSegmentButton, IonLabel,
+    IonButton, IonSpinner, IonIcon,
+    AppHeaderComponent, DropzoneComponent, ManualFormComponent, ResultCardComponent,
+  ],
+  styles: [`
+    ion-segment { margin: 16px 0; }
+    .segment-content { padding-top: 8px; }
+    .analyze-btn { margin-top: 12px; }
+    .analyzing-overlay {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 24px 0;
+      color: var(--ion-color-medium);
+    }
+  `],
 })
-export class UploadPage {}
+export class UploadPage {
+  private readonly analysisService = inject(AnalysisService);
+  private readonly geolocation     = inject(GeolocationService);
+  private readonly notification    = inject(NotificationService);
+  private readonly modalCtrl       = inject(ModalController);
+
+  readonly activeSegment = signal<'file' | 'manual'>('file');
+  readonly isLoading     = signal(false);
+  readonly result        = signal<AnalysisResult | null>(null);
+  readonly pendingFile   = signal<File | null>(null);
+
+  constructor() {
+    addIcons({ pulseOutline });
+  }
+
+  onSegmentChange(event: Event): void {
+    const value = (event as CustomEvent).detail.value as 'file' | 'manual';
+    this.activeSegment.set(value);
+    this.result.set(null);
+    this.pendingFile.set(null);
+  }
+
+  onFileSelected(file: File): void {
+    this.pendingFile.set(file);
+    this.result.set(null);
+  }
+
+  async submitFileAnalysis(): Promise<void> {
+    const file = this.pendingFile();
+    if (!file) return;
+    await this.submitFile(file);
+  }
+
+  async onManualSubmit(data: ManualFormValue): Promise<void> {
+    this.isLoading.set(true);
+    this.result.set(null);
+    const geo = await this.geolocation.getCurrentPosition();
+    try {
+      const result = await this.analysisService.manualInput({
+        series: data.series,
+        lat: geo?.lat,
+        lon: geo?.lon,
+      });
+      this.handleSuccess(result);
+    } catch (err) {
+      this.handleError(err as AppError);
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  private async submitFile(file: File, bpmColumn?: string): Promise<void> {
+    this.isLoading.set(true);
+    this.result.set(null);
+    const geo = await this.geolocation.getCurrentPosition();
+    try {
+      const result = await this.analysisService.uploadFile(file, {
+        lat: geo?.lat,
+        lon: geo?.lon,
+        bpm_column: bpmColumn,
+      });
+      this.handleSuccess(result);
+    } catch (err) {
+      const appErr = err as AppError;
+      if (appErr.code === 'COLUMN_SELECTION_REQUIRED') {
+        const columns = (appErr.details?.['columns'] as string[]) ?? [];
+        const selected = await this.openColumnSelector(columns);
+        if (selected) await this.submitFile(file, selected);
+      } else {
+        this.handleError(appErr);
+      }
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  private handleSuccess(result: AnalysisResult): void {
+    this.result.set(result);
+    if (result.confidence_score < 80) {
+      this.notification.warning('Resultados preliminares. Volvé a probar en breve.');
+    }
+  }
+
+  private handleError(err: AppError): void {
+    switch (err.code) {
+      case 'FILE_TOO_LARGE':
+        this.notification.warning(
+          'Archivo demasiado grande. El procesamiento local estará disponible próximamente.',
+        );
+        break;
+      case 'MODEL_NOT_AVAILABLE':
+        this.notification.error(getErrorMessage('MODEL_NOT_AVAILABLE'));
+        break;
+      case 'NO_VALID_ROWS':
+      case 'INVALID_BPM_RANGE':
+      case 'INVALID_FILE_FORMAT':
+      case 'UNSUPPORTED_MEDIA_TYPE':
+        this.notification.error(getErrorMessage(err.code));
+        break;
+      default:
+        this.notification.error(getErrorMessage(err.code));
+    }
+  }
+
+  private async openColumnSelector(columns: string[]): Promise<string | null> {
+    const modal = await this.modalCtrl.create({
+      component: ColumnSelectorComponent,
+      componentProps: { columns },
+      breakpoints: [0, 0.5, 0.75],
+      initialBreakpoint: 0.5,
+    });
+    await modal.present();
+    const { data, role } = await modal.onWillDismiss<string>();
+    return role === 'selected' ? (data ?? null) : null;
+  }
+}
