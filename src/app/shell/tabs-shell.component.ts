@@ -6,13 +6,17 @@ import { addIcons } from 'ionicons';
 import {
   homeOutline, pulseOutline, timeOutline, statsChartOutline, personOutline,
 } from 'ionicons/icons';
+import { OfflineBannerComponent } from '../shared/components/offline-banner/offline-banner.component';
 
 @Component({
   selector: 'app-tabs-shell',
   templateUrl: 'tabs-shell.component.html',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonTabs, IonTabBar, IonTabButton, IonIcon, IonLabel],
+  imports: [
+    IonTabs, IonTabBar, IonTabButton, IonIcon, IonLabel,
+    OfflineBannerComponent,
+  ],
 })
 export class TabsShellComponent {
   constructor() {
