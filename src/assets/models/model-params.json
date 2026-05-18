@@ -1,0 +1,11 @@
+{
+  "version": "pipeline_fatiga_1D_v1",
+  "scaler": { "mean": 0.0, "std": 1.0 },
+  "kmeans": {
+    "n_clusters": 3,
+    "centers": [[0.0], [1.0], [2.0]],
+    "cluster_order_asc": [0, 1, 2]
+  },
+  "exported_at": "PENDING_EXPORT",
+  "_note": "Placeholder — replace with real values from scripts/export_model_params.py before Fase 9"
+}

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">SegVial</string>
+    <string name="title_activity_main">SegVial</string>
+    <string name="package_name">app.segvial.conductor</string>
+    <string name="custom_url_scheme">app.segvial.conductor</string>
+</resources>
