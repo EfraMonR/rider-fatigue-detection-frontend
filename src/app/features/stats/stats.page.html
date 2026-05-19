@@ -72,13 +72,13 @@
         </div>
         <div class="dist-legend">
           <div class="legend-item">
-            <span class="dot green"></span> Verde: {{ distributionData()!.Green }}
+            <span class="dot green"></span> Verde: {{ distributionCount('Green') }}
           </div>
           <div class="legend-item">
-            <span class="dot yellow"></span> Amarillo: {{ distributionData()!.Yellow }}
+            <span class="dot yellow"></span> Amarillo: {{ distributionCount('Yellow') }}
           </div>
           <div class="legend-item">
-            <span class="dot red"></span> Rojo: {{ distributionData()!.Red }}
+            <span class="dot red"></span> Rojo: {{ distributionCount('Red') }}
           </div>
         </div>
       } @else {

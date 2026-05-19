@@ -1,25 +1,31 @@
-import { TrafficLight, StressLevel } from '../analysis/analysis.types';
+import { TrafficLight } from '../analysis/analysis.types';
 
 export type TrendPeriod = 'week' | 'month';
 
 export interface TrendPoint {
   date: string;
-  traffic_light: TrafficLight;
-  stress_level: StressLevel;
-  confidence_score: number;
-  risk_score: number;
+  session_count: number;
+  avg_risk_score: number; // 0–100
+  low_count: number;
+  moderate_count: number;
+  high_count: number;
 }
 
 export interface TrendsResponse {
   period: TrendPeriod;
-  data: TrendPoint[];
+  points: TrendPoint[];
+}
+
+export interface DistributionItem {
+  traffic_light: TrafficLight;
+  count: number;
+  percentage: number;
 }
 
 export interface DistributionResponse {
-  Green: number;
-  Yellow: number;
-  Red: number;
   total: number;
+  distribution: DistributionItem[];
+  message: string;
 }
 
 export interface CorrelationItem {
@@ -28,4 +34,8 @@ export interface CorrelationItem {
   description: string;
 }
 
-export type CorrelationsResponse = CorrelationItem[];
+export interface CorrelationsResponse {
+  sufficient_data: boolean;
+  message: string;
+  points: CorrelationItem[];
+}

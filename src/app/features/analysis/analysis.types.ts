@@ -8,15 +8,13 @@ export interface WeatherImpact {
 }
 
 export interface AnalysisResult {
-  session_id: string;
+  session_id?: string;
   traffic_light: TrafficLight;
   stress_level: StressLevel;
   verdict: Verdict;
-  confidence_score: number;
+  confidence_score: number; // float 0–1 from backend
   weather_impact: WeatherImpact | null;
-  baseline_bpm: number;
-  risk_score: number;
-  created_at: string;
+  risk_score: number; // 0–100
 }
 
 export interface ManualInputSeries {

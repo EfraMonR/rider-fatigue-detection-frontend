@@ -6,7 +6,20 @@
 
 <ion-content class="ion-padding">
   <form [formGroup]="form" (ngSubmit)="submit()">
-    <ion-item [class.ion-invalid]="emailInvalid">
+    <ion-item [class.ion-invalid]="nameInvalid">
+      <ion-label position="floating">Nombre</ion-label>
+      <ion-input
+        type="text"
+        formControlName="name"
+        autocomplete="name"
+        aria-label="Nombre"
+      />
+      @if (nameInvalid) {
+        <ion-note slot="error">Ingresá tu nombre (mínimo 2 caracteres).</ion-note>
+      }
+    </ion-item>
+
+    <ion-item [class.ion-invalid]="emailInvalid" class="ion-margin-top">
       <ion-label position="floating">Email</ion-label>
       <ion-input
         type="email"

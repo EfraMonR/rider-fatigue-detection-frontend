@@ -11,7 +11,7 @@ import type { ChartData, ChartOptions } from 'chart.js';
 import { AppHeaderComponent } from '../../shared/components/app-header/app-header.component';
 import { SkeletonLoaderComponent } from '../../shared/components/skeleton-loader/skeleton-loader.component';
 import { StatsService } from './stats.service';
-import { TrendsResponse, DistributionResponse, CorrelationsResponse, TrendPeriod, CorrelationItem } from './stats.types';
+import { TrendsResponse, DistributionResponse, CorrelationItem, TrendPeriod } from './stats.types';
 
 type StatsTab = 'trends' | 'distribution' | 'correlations';
 
@@ -52,7 +52,7 @@ export class StatsPage implements OnInit {
   readonly isLoading     = signal(true);
   readonly trendsData    = signal<TrendsResponse | null>(null);
   readonly distributionData = signal<DistributionResponse | null>(null);
-  readonly correlations  = signal<CorrelationsResponse>([]);
+  readonly correlations  = signal<CorrelationItem[]>([]);
 
   readonly lineChartOptions: ChartOptions<'line'> = {
     responsive: true,
@@ -74,9 +74,9 @@ export class StatsPage implements OnInit {
     const d = this.trendsData();
     if (!d) return { labels: [], datasets: [] };
     return {
-      labels: d.data.map(p => p.date),
+      labels: d.points.map(p => p.date),
       datasets: [{
-        data: d.data.map(p => Math.round(p.risk_score * 100)),
+        data: d.points.map(p => Math.round(p.avg_risk_score)),
         borderColor: '#3880ff',
         backgroundColor: 'rgba(56,128,255,0.15)',
         fill: true,
@@ -89,15 +89,22 @@ export class StatsPage implements OnInit {
   readonly doughnutChartData = computed<ChartData<'doughnut'>>(() => {
     const d = this.distributionData();
     if (!d) return { labels: [], datasets: [] };
+    const green  = d.distribution.find(i => i.traffic_light === 'Green')?.count  ?? 0;
+    const yellow = d.distribution.find(i => i.traffic_light === 'Yellow')?.count ?? 0;
+    const red    = d.distribution.find(i => i.traffic_light === 'Red')?.count    ?? 0;
     return {
       labels: ['Verde', 'Amarillo', 'Rojo'],
       datasets: [{
-        data: [d.Green, d.Yellow, d.Red],
+        data: [green, yellow, red],
         backgroundColor: ['#2dd36f', '#ffc409', '#eb445a'],
         borderWidth: 0,
       }],
     };
   });
+
+  distributionCount(tl: 'Green' | 'Yellow' | 'Red'): number {
+    return this.distributionData()?.distribution.find(i => i.traffic_light === tl)?.count ?? 0;
+  }
 
   constructor() {
     addIcons({ trendingUpOutline, pieChartOutline, statsChartOutline });
@@ -160,7 +167,7 @@ export class StatsPage implements OnInit {
   private async loadCorrelations(): Promise<void> {
     try {
       const data = await this.statsService.getCorrelations();
-      this.correlations.set(data);
+      this.correlations.set(data.points);
     } catch {
       this.correlations.set([]);
     }

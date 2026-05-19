@@ -36,9 +36,9 @@ export class AuthService {
     this._sessionCount.set(res.session_count);
   }
 
-  async register(email: string, password: string): Promise<void> {
+  async register(email: string, password: string, name: string): Promise<void> {
     const res = await firstValueFrom(
-      this.api.post<AuthResponse>('/auth/register', { email, password })
+      this.api.post<AuthResponse>('/auth/register', { email, password, name })
     );
     this._accessToken.set(res.access_token);
     this._profileStatus.set(res.profile_status);

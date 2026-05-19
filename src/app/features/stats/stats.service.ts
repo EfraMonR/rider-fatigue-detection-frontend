@@ -4,6 +4,7 @@ import { ApiService } from '../../core/http/api.service';
 import { CacheService } from '../../core/cache/cache.service';
 import { TrendsResponse, DistributionResponse, CorrelationsResponse, TrendPeriod } from './stats.types';
 
+
 const TTL = 30 * 60 * 1000; // 30 min
 
 @Injectable({ providedIn: 'root' })

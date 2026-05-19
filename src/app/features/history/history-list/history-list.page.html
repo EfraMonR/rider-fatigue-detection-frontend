@@ -53,19 +53,19 @@
 
   @if (items().length > 0) {
     <ion-list>
-      @for (item of items(); track item.session_id) {
-        <ion-item button detail [routerLink]="'/history/' + item.session_id">
+      @for (item of items(); track item.id) {
+        <ion-item button detail [routerLink]="'/history/' + item.id">
           <div slot="start" class="tl-mini">
             <app-traffic-light [color]="item.traffic_light"></app-traffic-light>
           </div>
           <ion-label>
             <h3>{{ item.verdict === 'Fit' ? 'Apto' : 'No apto' }} — {{ stressLabel(item.stress_level) }}</h3>
-            <p>{{ item.created_at | date:'dd/MM/yyyy HH:mm' }}</p>
+            <p>{{ item.timestamp | date:'dd/MM/yyyy HH:mm' }}</p>
             @if (item.tags?.length) {
               <p class="item-tags">{{ item.tags.join(' · ') }}</p>
             }
           </ion-label>
-          <ion-note slot="end" class="confidence">{{ item.confidence_score }}%</ion-note>
+          <ion-note slot="end" class="confidence">{{ (item.confidence_score * 100).toFixed(0) }}%</ion-note>
         </ion-item>
       }
     </ion-list>

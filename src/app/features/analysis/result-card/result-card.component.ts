@@ -29,13 +29,13 @@ const STRESS_LABELS: Record<string, string> = {
               {{ result.verdict === 'Fit' ? 'Apto para conducir' : 'No apto para conducir' }}
             </h2>
             <p class="stress">{{ stressLabel }}</p>
-            <div class="confidence" [class.low]="result.confidence_score < 80">
-              <span>{{ result.confidence_score }}% de confianza</span>
+            <div class="confidence" [class.low]="result.confidence_score * 100 < 80">
+              <span>{{ (result.confidence_score * 100).toFixed(0) }}% de confianza</span>
             </div>
           </div>
         </div>
 
-        @if (result.confidence_score < 80) {
+        @if (result.confidence_score * 100 < 80) {
           <div class="low-confidence-notice" role="alert">
             <ion-icon name="warning-outline"></ion-icon>
             <span>Resultados preliminares. Volvé a probar en breve.</span>

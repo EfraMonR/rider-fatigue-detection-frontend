@@ -37,12 +37,18 @@ export class RegisterPage {
 
   readonly form = this.fb.group(
     {
+      name:     ['', [Validators.required, Validators.minLength(2)]],
       email:    ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.minLength(8), Validators.pattern(/[^a-zA-Z0-9]/)]],
       confirm:  ['', Validators.required],
     },
     { validators: passwordsMatch }
   );
+
+  get nameInvalid(): boolean {
+    const c = this.form.get('name')!;
+    return c.invalid && c.touched;
+  }
 
   get emailInvalid(): boolean {
     const c = this.form.get('email')!;
@@ -73,8 +79,8 @@ export class RegisterPage {
     this.errorCode.set(null);
 
     try {
-      const { email, password } = this.form.getRawValue();
-      await this.auth.register(email!, password!);
+      const { name, email, password } = this.form.getRawValue();
+      await this.auth.register(email!, password!, name!);
       await this.router.navigateByUrl('/onboarding');
     } catch (err) {
       this.errorCode.set((err as AppError).code ?? 'NETWORK_ERROR');

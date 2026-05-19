@@ -7,7 +7,7 @@ export interface AuthResponse {
 }
 
 export interface UserProfile {
-  id: number;
+  id: string;
   email: string;
   profile_status: ProfileStatus;
   session_count: number;

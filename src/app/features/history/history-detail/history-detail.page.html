@@ -25,19 +25,13 @@
       <ion-item>
         <ion-label>
           <p>Fecha</p>
-          <h3>{{ detail()!.created_at | date:'dd/MM/yyyy HH:mm' }}</h3>
-        </ion-label>
-      </ion-item>
-      <ion-item>
-        <ion-label>
-          <p>BPM basal</p>
-          <h3>{{ detail()!.baseline_bpm ?? '—' }}</h3>
+          <h3>{{ detail()!.timestamp | date:'dd/MM/yyyy HH:mm' }}</h3>
         </ion-label>
       </ion-item>
       <ion-item>
         <ion-label>
           <p>Risk score</p>
-          <h3>{{ (detail()!.risk_score * 100 | number:'1.0-0') }}%</h3>
+          <h3>{{ (detail()!.risk_score | number:'1.0-0') }}%</h3>
         </ion-label>
       </ion-item>
       @if (detail()!.tags?.length) {

@@ -28,10 +28,12 @@ export class HistoryService {
     if (params.date_from)     query['date_from'] = params.date_from;
     if (params.date_to)       query['date_to']   = params.date_to;
 
-    const items = await firstValueFrom(this.api.get<HistoryItem[]>('/history/summary', query));
+    const res = await firstValueFrom(
+      this.api.get<{ items: HistoryItem[]; total: number; page: number; limit: number }>('/history/summary', query)
+    );
 
-    if (cacheKey) await this.cache.set(cacheKey, items, SUMMARY_TTL);
-    return items;
+    if (cacheKey) await this.cache.set(cacheKey, res.items, SUMMARY_TTL);
+    return res.items;
   }
 
   async getDetail(id: string): Promise<HistoryDetail> {
