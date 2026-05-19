@@ -26,18 +26,28 @@ export class AppComponent implements OnInit {
     await this.initStatusBar();
 
     const isOnline = await this.network.checkInitialConnectivity();
+    const publicRoutes = ['/login', '/register', '/offline-dashboard'];
+    const currentPath = window.location.pathname;
 
     if (isOnline) {
       const refreshed = await this.auth.refresh();
       if (refreshed) {
         await this.auth.loadProfile();
-        const target = this.auth.profileStatus() === 'new' ? '/onboarding' : '/tabs/dashboard';
-        await this.router.navigateByUrl(target, { replaceUrl: true });
+        // Only redirect away from public routes when already authenticated
+        if (publicRoutes.some(r => currentPath.startsWith(r))) {
+          const target = this.auth.hasBaseline() ? '/tabs/dashboard' : '/onboarding';
+          await this.router.navigateByUrl(target, { replaceUrl: true });
+        }
       } else {
-        await this.router.navigateByUrl('/login', { replaceUrl: true });
+        // Only force /login if the user is on a protected route
+        if (!publicRoutes.some(r => currentPath.startsWith(r))) {
+          await this.router.navigateByUrl('/login', { replaceUrl: true });
+        }
       }
     } else {
-      await this.router.navigateByUrl('/offline-dashboard', { replaceUrl: true });
+      if (!publicRoutes.some(r => currentPath.startsWith(r))) {
+        await this.router.navigateByUrl('/offline-dashboard', { replaceUrl: true });
+      }
     }
 
     await SplashScreen.hide().catch(() => { /* web no-op */ });

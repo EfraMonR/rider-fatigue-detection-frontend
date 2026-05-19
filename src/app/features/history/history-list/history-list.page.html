@@ -61,7 +61,7 @@
           <ion-label>
             <h3>{{ item.verdict === 'Fit' ? 'Apto' : 'No apto' }} — {{ stressLabel(item.stress_level) }}</h3>
             <p>{{ item.timestamp | date:'dd/MM/yyyy HH:mm' }}</p>
-            @if (item.tags?.length) {
+            @if (item.tags.length) {
               <p class="item-tags">{{ item.tags.join(' · ') }}</p>
             }
           </ion-label>

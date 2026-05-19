@@ -48,7 +48,7 @@ export class NetworkStatusService {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 2000);
       const res = await fetch(`${environment.apiUrl}/health`, {
-        method: 'HEAD',
+        method: 'GET',
         signal: controller.signal,
       });
       clearTimeout(timeoutId);

@@ -6,11 +6,11 @@ export const onboardingGuard: CanActivateFn = (_, state) => {
   const auth = inject(AuthService);
   const router = inject(Router);
 
-  if (auth.profileStatus() === 'new' && !state.url.startsWith('/onboarding')) {
+  if (!auth.hasBaseline() && !state.url.startsWith('/onboarding')) {
     return router.createUrlTree(['/onboarding']);
   }
 
-  if (auth.profileStatus() !== 'new' && state.url.startsWith('/onboarding')) {
+  if (auth.hasBaseline() && state.url.startsWith('/onboarding')) {
     return router.createUrlTree(['/tabs/dashboard']);
   }
 

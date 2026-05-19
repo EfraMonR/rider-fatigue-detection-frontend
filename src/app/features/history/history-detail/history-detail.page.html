@@ -34,7 +34,7 @@
           <h3>{{ (detail()!.risk_score | number:'1.0-0') }}%</h3>
         </ion-label>
       </ion-item>
-      @if (detail()!.tags?.length) {
+      @if (detail()!.tags.length) {
         <ion-item>
           <ion-label>
             <p>Etiquetas</p>

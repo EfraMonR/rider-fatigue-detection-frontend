@@ -55,8 +55,9 @@ export class LoginPage {
     try {
       const { email, password } = this.form.getRawValue();
       await this.auth.login(email!, password!);
+      await this.auth.loadProfile();
       const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
-      const target = this.auth.profileStatus() === 'new' ? '/onboarding' : (returnUrl ?? '/tabs/dashboard');
+      const target = this.auth.hasBaseline() ? (returnUrl ?? '/tabs/dashboard') : '/onboarding';
       await this.router.navigateByUrl(target);
     } catch (err) {
       this.errorCode.set((err as AppError).code ?? 'NETWORK_ERROR');

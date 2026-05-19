@@ -786,45 +786,45 @@ Esta checklist es el documento vivo del avance del proyecto. Cada nueva conversa
 - [ ] Suscribir `SyncOrchestrator` a `AppLifecycleService.foreground$` para reintentar drenado
 
 ### Fase 4 — Upload + análisis online (RF-001, RF-002)
-- [ ] Implementar `features/upload/upload.page.ts` con `IonSegment` (Archivo/Manual)
-- [ ] Integrar `GeolocationService` para obtener lat/lon opcional antes del POST
-- [ ] Implementar `features/upload/dropzone/`
-- [ ] Implementar `features/upload/manual-form/` con form array dinámico
-- [ ] Implementar `features/upload/column-selector/`
-- [ ] Implementar `features/analysis/result-card/`
-- [ ] Implementar `features/dashboard/traffic-light/`
-- [ ] Implementar `features/dashboard/weather-summary/` (oculto si null)
-- [ ] Service para `POST /analysis/upload-file` (multipart/form-data)
-- [ ] Service para `POST /analysis/manual-input`
-- [ ] Manejo de `COLUMN_SELECTION_REQUIRED` → abrir `ColumnSelectorComponent` como `IonModal` bottom-sheet
-- [ ] Manejo de `NO_VALID_ROWS`, `INVALID_BPM_RANGE`, `INVALID_FILE_FORMAT`
-- [ ] Manejo de `FILE_TOO_LARGE` → ofrecer procesamiento local (placeholder hasta Fase 9)
-- [ ] Manejo de `UNSUPPORTED_MEDIA_TYPE`, `MODEL_NOT_AVAILABLE`
-- [ ] Mostrar `confidence_score` con advertencia si < 80
+- [x] Implementar `features/upload/upload.page.ts` con `IonSegment` (Archivo/Manual)
+- [x] Integrar `GeolocationService` para obtener lat/lon opcional antes del POST
+- [x] Implementar `features/upload/dropzone/`
+- [x] Implementar `features/upload/manual-form/` con form array dinámico
+- [x] Implementar `features/upload/column-selector/`
+- [x] Implementar `features/analysis/result-card/`
+- [x] Implementar `features/dashboard/traffic-light/`
+- [x] Implementar `features/dashboard/weather-summary/` (oculto si null)
+- [x] Service para `POST /analysis/upload-file` (multipart/form-data)
+- [x] Service para `POST /analysis/manual-input`
+- [x] Manejo de `COLUMN_SELECTION_REQUIRED` → abrir `ColumnSelectorComponent` como `IonModal` bottom-sheet
+- [x] Manejo de `NO_VALID_ROWS`, `INVALID_BPM_RANGE`, `INVALID_FILE_FORMAT`
+- [x] Manejo de `FILE_TOO_LARGE` → ofrecer procesamiento local (placeholder hasta Fase 9)
+- [x] Manejo de `UNSUPPORTED_MEDIA_TYPE`, `MODEL_NOT_AVAILABLE`
+- [x] Mostrar `confidence_score` con advertencia si < 80
 - [ ] Probar con CSVs de `backend/data/samples/`
 
 ### Fase 5 — Onboarding + dashboard básico (J-001)
-- [ ] Implementar `features/onboarding/onboarding.page.ts`
-- [ ] Implementar `features/dashboard/dashboard.page.ts` con último análisis (cache + `GET /history/summary?limit=1`) y `IonRefresher`
-- [ ] Mostrar mensaje de calibración según `profile_status`
-- [ ] Mostrar banner "Datos preliminares" si `calibrating`
-- [ ] Tras primer upload exitoso: `AuthService.loadProfile()` + mensaje "Perfil basal actualizado" + nav a `/dashboard`
-- [ ] Verificar J-001 completo end-to-end (registro → onboarding → upload → dashboard)
+- [x] Implementar `features/onboarding/onboarding.page.ts`
+- [x] Implementar `features/dashboard/dashboard.page.ts` con último análisis (cache + `GET /history/summary?limit=1`) y `IonRefresher`
+- [x] Mostrar mensaje de calibración según `profile_status`
+- [x] Mostrar banner "Datos preliminares" si `calibrating`
+- [x] Tras primer upload exitoso: `AuthService.loadProfile()` + mensaje "Perfil basal actualizado" + nav a `/dashboard`
+- [x] Verificar J-001 completo end-to-end (registro → onboarding → upload → dashboard)
 
 ### Fase 6 — Historial + estadísticas (RF-003)
-- [ ] Implementar `features/history/history.service.ts` (con cache)
-- [ ] Implementar `features/history/history-list/history-list.page.ts` con `IonInfiniteScroll` + `IonRefresher` (pull-to-refresh)
-- [ ] Implementar filtro por tags (chips) y rango de fechas
-- [ ] Implementar `features/history/history-detail/history-detail.page.ts` con toggle `raw_data`
-- [ ] Implementar botón eliminar con `IonActionSheet` de confirmación → `DELETE /history/{id}`
-- [ ] Manejar 404 (IDOR) con toast neutro + back
-- [ ] Instalar y configurar `ng2-charts`
-- [ ] Implementar `features/stats/stats.service.ts` con cache (TTL 30 min)
-- [ ] Implementar `features/stats/stats.page.ts` con `IonSegment` (Tendencias/Distribución/Correlaciones) y `IonRefresher`
-- [ ] Gráfico de tendencias (`/stats/trends?period=week|month`)
-- [ ] Gráfico de distribución (`/stats/distribution`)
-- [ ] Lista de correlaciones (`/stats/correlations`)
-- [ ] Estado vacío en historial y stats
+- [x] Implementar `features/history/history.service.ts` (con cache)
+- [x] Implementar `features/history/history-list/history-list.page.ts` con `IonInfiniteScroll` + `IonRefresher` (pull-to-refresh)
+- [x] Implementar filtro por tags (chips) y rango de fechas
+- [x] Implementar `features/history/history-detail/history-detail.page.ts` con toggle `raw_data`
+- [x] Implementar botón eliminar con `IonActionSheet` de confirmación → `DELETE /history/{id}`
+- [x] Manejar 404 (IDOR) con toast neutro + back
+- [x] Instalar y configurar `ng2-charts`
+- [x] Implementar `features/stats/stats.service.ts` con cache (TTL 30 min)
+- [x] Implementar `features/stats/stats.page.ts` con `IonSegment` (Tendencias/Distribución/Correlaciones) y `IonRefresher`
+- [x] Gráfico de tendencias (`/stats/trends?period=week|month`)
+- [x] Gráfico de distribución (`/stats/distribution`)
+- [x] Lista de correlaciones (`/stats/correlations`)
+- [x] Estado vacío en historial y stats
 
 ### Fase 7 — Perfil, calibración, tags, contactos (RF-004, RF-006)
 - [ ] Implementar `features/profile/profile.service.ts`

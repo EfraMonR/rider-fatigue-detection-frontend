@@ -1,0 +1,9 @@
+{
+  "/auth": { "target": "http://localhost:8000", "changeOrigin": true, "secure": false },
+  "/analysis": { "target": "http://localhost:8000", "changeOrigin": true, "secure": false },
+  "/alerts": { "target": "http://localhost:8000", "changeOrigin": true, "secure": false },
+  "/user": { "target": "http://localhost:8000", "changeOrigin": true, "secure": false },
+  "/history": { "target": "http://localhost:8000", "changeOrigin": true, "secure": false },
+  "/stats": { "target": "http://localhost:8000", "changeOrigin": true, "secure": false },
+  "/health": { "target": "http://localhost:8000", "changeOrigin": true, "secure": false }
+}

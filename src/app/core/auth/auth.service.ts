@@ -10,6 +10,7 @@ export class AuthService {
   private readonly _accessToken = signal<string | null>(null);
   private readonly _profileStatus = signal<ProfileStatus>('new');
   private readonly _sessionCount = signal<number>(0);
+  private readonly _baselineBpm = signal<number | null>(null);
 
   isAuthenticated(): boolean {
     return this._accessToken() !== null;
@@ -21,6 +22,14 @@ export class AuthService {
 
   sessionCount(): number {
     return this._sessionCount();
+  }
+
+  baselineBpm(): number | null {
+    return this._baselineBpm();
+  }
+
+  hasBaseline(): boolean {
+    return this._baselineBpm() !== null;
   }
 
   getToken(): string | null {
@@ -76,5 +85,6 @@ export class AuthService {
     );
     this._profileStatus.set(profile.profile_status);
     this._sessionCount.set(profile.session_count);
+    this._baselineBpm.set(profile.baseline_bpm);
   }
 }

@@ -145,7 +145,7 @@ export class ManualFormComponent {
     if (this.form.invalid) return;
 
     const series: ManualInputSeries[] = this.seriesArray.value.map((r: { timestamp: string; bpm: string | number }) => ({
-      timestamp: r.timestamp,
+      timestamp: r.timestamp.length === 16 ? r.timestamp + ':00Z' : r.timestamp,
       bpm: Number(r.bpm),
     }));
     this.submitForm.emit({ series });

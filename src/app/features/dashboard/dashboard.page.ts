@@ -15,6 +15,7 @@ import { ApiService } from '../../core/http/api.service';
 import { CacheService } from '../../core/cache/cache.service';
 import { NotificationService } from '../../core/notifications/notification.service';
 import { AnalysisResult } from '../analysis/analysis.types';
+import { HistoryItem } from '../history/history.types';
 
 const CACHE_KEY = 'history:latest';
 const CACHE_TTL = 5 * 60 * 1000; // 5 min
@@ -87,17 +88,17 @@ export class DashboardPage implements OnInit {
   private async loadLatest(): Promise<void> {
     this.isLoading.set(true);
     try {
-      const cached = await this.cache.get<AnalysisResult[]>(CACHE_KEY);
+      const cached = await this.cache.get<HistoryItem[]>(CACHE_KEY);
       if (cached) {
-        this.latestResult.set(cached[0] ?? null);
+        this.latestResult.set(cached[0] as unknown as AnalysisResult ?? null);
         return;
       }
-      const results = await firstValueFrom(
-        this.api.get<AnalysisResult[]>('/history/summary', { limit: 1 })
+      const res = await firstValueFrom(
+        this.api.get<{ items: HistoryItem[] }>('/history/summary', { limit: 1 })
       );
-      const list = results ?? [];
+      const list = res?.items ?? [];
       await this.cache.set(CACHE_KEY, list, CACHE_TTL);
-      this.latestResult.set(list[0] ?? null);
+      this.latestResult.set(list[0] as unknown as AnalysisResult ?? null);
     } catch {
       this.notification.error('No se pudo cargar el último análisis.');
     } finally {

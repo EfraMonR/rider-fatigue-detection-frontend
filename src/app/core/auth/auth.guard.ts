@@ -18,6 +18,7 @@ export const authGuard: CanActivateFn = async (_, state) => {
 
   const refreshed = await auth.refresh();
   if (refreshed) {
+    await auth.loadProfile();
     return true;
   }
 

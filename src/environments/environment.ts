@@ -1,4 +1,4 @@
 export const environment = {
   production: false,
-  apiUrl: 'http://localhost:8000',
+  apiUrl: '', // empty = same-origin, proxied to localhost:8000 via proxy.conf.json
 };
