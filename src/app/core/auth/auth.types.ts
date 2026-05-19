@@ -9,6 +9,7 @@ export interface AuthResponse {
 export interface UserProfile {
   id: string;
   email: string;
+  name?: string;
   profile_status: ProfileStatus;
   session_count: number;
   baseline_bpm: number | null;

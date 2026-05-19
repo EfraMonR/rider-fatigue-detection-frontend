@@ -11,6 +11,11 @@
     </ion-segment-button>
   </ion-segment>
 
+  <app-tag-selector
+    [selectedTagIds]="selectedTagIds()"
+    (selectionChange)="selectedTagIds.set($event)">
+  </app-tag-selector>
+
   <div class="segment-content">
 
     @if (activeSegment() === 'file') {

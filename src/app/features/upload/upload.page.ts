@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, signal, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal, inject, OnInit } from '@angular/core';
 import {
   IonContent, IonSegment, IonSegmentButton, IonLabel,
   IonButton, IonSpinner, IonIcon, ModalController,
@@ -10,8 +10,11 @@ import { DropzoneComponent } from './dropzone/dropzone.component';
 import { ManualFormComponent, ManualFormValue } from './manual-form/manual-form.component';
 import { ColumnSelectorComponent } from './column-selector/column-selector.component';
 import { ResultCardComponent } from '../analysis/result-card/result-card.component';
+import { TagSelectorComponent } from '../tags/tag-selector/tag-selector.component';
 import { AnalysisService } from '../analysis/analysis.service';
 import { AnalysisResult } from '../analysis/analysis.types';
+import { ProfileService } from '../profile/profile.service';
+import { UserTag } from '../profile/profile.types';
 import { GeolocationService } from '../../core/native/geolocation.service';
 import { NotificationService } from '../../core/notifications/notification.service';
 import { getErrorMessage } from '../../core/errors/error-dictionary';
@@ -26,6 +29,7 @@ import { AppError } from '../../core/errors/app-error';
     IonContent, IonSegment, IonSegmentButton, IonLabel,
     IonButton, IonSpinner, IonIcon,
     AppHeaderComponent, DropzoneComponent, ManualFormComponent, ResultCardComponent,
+    TagSelectorComponent,
   ],
   styles: [`
     ion-segment { margin: 16px 0; }
@@ -41,19 +45,30 @@ import { AppError } from '../../core/errors/app-error';
     }
   `],
 })
-export class UploadPage {
+export class UploadPage implements OnInit {
   private readonly analysisService = inject(AnalysisService);
+  private readonly profileService  = inject(ProfileService);
   private readonly geolocation     = inject(GeolocationService);
   private readonly notification    = inject(NotificationService);
   private readonly modalCtrl       = inject(ModalController);
 
-  readonly activeSegment = signal<'file' | 'manual'>('file');
-  readonly isLoading     = signal(false);
-  readonly result        = signal<AnalysisResult | null>(null);
-  readonly pendingFile   = signal<File | null>(null);
+  readonly activeSegment  = signal<'file' | 'manual'>('file');
+  readonly isLoading      = signal(false);
+  readonly result         = signal<AnalysisResult | null>(null);
+  readonly pendingFile    = signal<File | null>(null);
+  readonly selectedTagIds = signal<number[]>([]);
+  private userTags: UserTag[] = [];
 
   constructor() {
     addIcons({ pulseOutline });
+  }
+
+  async ngOnInit(): Promise<void> {
+    try {
+      this.userTags = await this.profileService.getTags();
+    } catch {
+      // tags are optional, ignore fetch errors
+    }
   }
 
   onSegmentChange(event: Event): void {
@@ -61,6 +76,11 @@ export class UploadPage {
     this.activeSegment.set(value);
     this.result.set(null);
     this.pendingFile.set(null);
+  }
+
+  private selectedTagNames(): string[] {
+    const ids = this.selectedTagIds();
+    return this.userTags.filter(t => ids.includes(t.id)).map(t => t.name);
   }
 
   onFileSelected(file: File): void {
@@ -83,6 +103,7 @@ export class UploadPage {
         series: data.series,
         lat: geo?.lat,
         lon: geo?.lon,
+        tags: this.selectedTagNames(),
       });
       this.handleSuccess(result);
     } catch (err) {
@@ -101,6 +122,7 @@ export class UploadPage {
         lat: geo?.lat,
         lon: geo?.lon,
         bpm_column: bpmColumn,
+        tags: this.selectedTagNames(),
       });
       this.handleSuccess(result);
     } catch (err) {
