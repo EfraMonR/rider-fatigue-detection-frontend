@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, signal, inject, OnInit } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal, inject, OnInit, ViewChild } from '@angular/core';
 import {
   IonContent, IonSegment, IonSegmentButton, IonLabel,
   IonButton, IonSpinner, IonIcon, ModalController,
@@ -56,7 +56,8 @@ export class UploadPage implements OnInit {
   readonly isLoading      = signal(false);
   readonly result         = signal<AnalysisResult | null>(null);
   readonly pendingFile    = signal<File | null>(null);
-  readonly selectedTagIds = signal<number[]>([]);
+  readonly selectedTagIds = signal<string[]>([]);
+  @ViewChild(TagSelectorComponent) private tagSelector?: TagSelectorComponent;
   private userTags: UserTag[] = [];
 
   constructor() {
@@ -80,7 +81,8 @@ export class UploadPage implements OnInit {
 
   private selectedTagNames(): string[] {
     const ids = this.selectedTagIds();
-    return this.userTags.filter(t => ids.includes(t.id)).map(t => t.name);
+    const tags = this.tagSelector?.tags() ?? this.userTags;
+    return tags.filter(t => ids.includes(t.id)).map(t => t.name);
   }
 
   onFileSelected(file: File): void {
