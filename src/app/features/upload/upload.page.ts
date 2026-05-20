@@ -17,8 +17,13 @@ import { ProfileService } from '../profile/profile.service';
 import { UserTag } from '../profile/profile.types';
 import { GeolocationService } from '../../core/native/geolocation.service';
 import { NotificationService } from '../../core/notifications/notification.service';
+import { NetworkStatusService } from '../../core/offline/network-status.service';
+import { LocalInferenceService } from '../../core/offline/local-inference.service';
+import { SyncQueueService } from '../../core/offline/sync-queue.service';
 import { getErrorMessage } from '../../core/errors/error-dictionary';
 import { AppError } from '../../core/errors/app-error';
+
+const OFFLINE_FILE_LIMIT_MB = 1;
 
 @Component({
   selector: 'app-upload',
@@ -50,6 +55,9 @@ export class UploadPage implements OnInit {
   private readonly profileService  = inject(ProfileService);
   private readonly geolocation     = inject(GeolocationService);
   private readonly notification    = inject(NotificationService);
+  private readonly network         = inject(NetworkStatusService);
+  private readonly localInference  = inject(LocalInferenceService);
+  private readonly syncQueue       = inject(SyncQueueService);
   private readonly modalCtrl       = inject(ModalController);
 
   readonly activeSegment  = signal<'file' | 'manual'>('file');
@@ -97,6 +105,10 @@ export class UploadPage implements OnInit {
   }
 
   async onManualSubmit(data: ManualFormValue): Promise<void> {
+    if (!this.network.isOnline()) {
+      await this.submitManualOffline(data);
+      return;
+    }
     this.isLoading.set(true);
     this.result.set(null);
     const geo = await this.geolocation.getCurrentPosition();
@@ -115,7 +127,30 @@ export class UploadPage implements OnInit {
     }
   }
 
+  private async submitManualOffline(data: ManualFormValue): Promise<void> {
+    this.isLoading.set(true);
+    this.result.set(null);
+    try {
+      await this.localInference.loadModel();
+      const geo = await this.geolocation.getCurrentPosition();
+      const localResult = this.localInference.predict(data.series);
+      await this.syncQueue.enqueue('manual_input', '/analysis/manual-input', {
+        series: data.series, lat: geo?.lat, lon: geo?.lon, tags: this.selectedTagNames(),
+      }, localResult);
+      this.result.set(localResult);
+      this.notification.info('Resultado local guardado. Se sincronizará al reconectar.');
+    } catch {
+      this.notification.error(getErrorMessage('NETWORK_ERROR'));
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
   private async submitFile(file: File, bpmColumn?: string): Promise<void> {
+    if (!this.network.isOnline()) {
+      await this.submitFileOffline(file);
+      return;
+    }
     this.isLoading.set(true);
     this.result.set(null);
     const geo = await this.geolocation.getCurrentPosition();
@@ -136,6 +171,36 @@ export class UploadPage implements OnInit {
       } else {
         this.handleError(appErr);
       }
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  private async submitFileOffline(file: File): Promise<void> {
+    if (file.size > OFFLINE_FILE_LIMIT_MB * 1024 * 1024) {
+      this.notification.warning(`Sin conexión: archivos mayores a ${OFFLINE_FILE_LIMIT_MB}MB no pueden encolarse offline.`);
+      return;
+    }
+    this.isLoading.set(true);
+    this.result.set(null);
+    try {
+      await this.localInference.loadModel();
+      const geo = await this.geolocation.getCurrentPosition();
+      // Serialize file to base64 for the queue
+      const base64 = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve((reader.result as string).split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+      // We can't infer series from a file offline — show a message
+      this.notification.info('Sin conexión: el archivo se encoló y se analizará al reconectar.');
+      await this.syncQueue.enqueue('file_upload', '/analysis/upload-file', {
+        filename: file.name, file_base64: base64,
+        lat: geo?.lat, lon: geo?.lon, tags: this.selectedTagNames(),
+      });
+    } catch {
+      this.notification.error(getErrorMessage('NETWORK_ERROR'));
     } finally {
       this.isLoading.set(false);
     }

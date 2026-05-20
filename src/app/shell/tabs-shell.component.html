@@ -13,9 +13,10 @@
       <ion-label>Análisis</ion-label>
     </ion-tab-button>
 
-    <ion-tab-button tab="history" href="/tabs/history">
+    <ion-tab-button tab="history" href="/tabs/history" style="position:relative">
       <ion-icon name="time-outline" />
       <ion-label>Historial</ion-label>
+      <app-pending-badge [count]="syncQueue.countPending()" />
     </ion-tab-button>
 
     <ion-tab-button tab="stats" href="/tabs/stats">
