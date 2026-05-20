@@ -17,6 +17,11 @@
 // Use class-based dark mode so ThemeService controls it
 @import "@ionic/angular/css/palettes/dark.class.css";
 
+// Typography
+:root {
+  --ion-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+}
+
 // ──────────────────────────────────────────────
 // Mobile-first base: max 480px centrado
 // ──────────────────────────────────────────────
