@@ -23,7 +23,10 @@
     }
 
     @if (!isLoading() && latestResult()) {
-      <h3 class="section-title">Último análisis</h3>
+      <div class="section-header">
+        <h3 class="section-title">Último análisis</h3>
+        <span class="section-date">{{ latestDate() | date:'dd/MM/yyyy HH:mm' }}</span>
+      </div>
       <app-result-card [result]="latestResult()!"></app-result-card>
     }
 
