@@ -28,6 +28,7 @@
       @if (pendingFile()) {
         <ion-button
           expand="block"
+          color="secondary"
           class="analyze-btn"
           [disabled]="isLoading()"
           (click)="submitFileAnalysis()">

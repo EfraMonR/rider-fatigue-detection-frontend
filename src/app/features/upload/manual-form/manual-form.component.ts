@@ -78,6 +78,7 @@ export interface ManualFormValue {
       <ion-button
         type="submit"
         expand="block"
+        color="secondary"
         class="submit-btn"
         [disabled]="form.invalid || isLoading">
         @if (isLoading) {
