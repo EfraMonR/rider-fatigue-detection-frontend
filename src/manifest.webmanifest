@@ -1,11 +1,11 @@
 {
-  "name": "Sistema de Seguridad Vial Preventiva",
-  "short_name": "SegVial",
-  "description": "Evaluá tu aptitud para conducir antes de salir.",
+  "name": "Alert Ride",
+  "short_name": "Alert Ride",
+  "description": "Evalúa tu aptitud antes de salir a rodar.",
   "start_url": "/tabs/dashboard",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#1a73e8",
+  "theme_color": "#1E3A8A",
   "orientation": "portrait-primary",
   "icons": [
     {

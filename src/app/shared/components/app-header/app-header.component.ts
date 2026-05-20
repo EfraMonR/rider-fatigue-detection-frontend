@@ -32,7 +32,7 @@ import { AuthService } from '../../../core/auth/auth.service';
   imports: [IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon],
 })
 export class AppHeaderComponent {
-  @Input() title = 'SegVial';
+  @Input() title = 'Alert Ride';
   @Input() showLogout = false;
 
   readonly theme = inject(ThemeService);

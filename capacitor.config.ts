@@ -1,8 +1,8 @@
 import { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'app.segvial.conductor',
-  appName: 'SegVial',
+  appId: 'com.alertride.app',
+  appName: 'Alert Ride',
   webDir: 'www',
   server: {
     androidScheme: 'https',

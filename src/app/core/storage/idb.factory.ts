@@ -20,7 +20,7 @@ interface CacheEntry {
   ttl_ms: number;
 }
 
-interface SegVialDB extends DBSchema {
+interface AlertRideDB extends DBSchema {
   sync_queue: {
     key: string;
     value: SyncItem;
@@ -35,11 +35,11 @@ interface SegVialDB extends DBSchema {
 
 @Injectable({ providedIn: 'root' })
 export class IdbFactory {
-  private db: IDBPDatabase<SegVialDB> | null = null;
+  private db: IDBPDatabase<AlertRideDB> | null = null;
 
-  async getDb(): Promise<IDBPDatabase<SegVialDB>> {
+  async getDb(): Promise<IDBPDatabase<AlertRideDB>> {
     if (!this.db) {
-      this.db = await openDB<SegVialDB>('segvial-v1', 1, {
+      this.db = await openDB<AlertRideDB>('alertride-v1', 1, {
         upgrade(db) {
           const syncQueue = db.createObjectStore('sync_queue', { keyPath: 'id' });
           syncQueue.createIndex('by-status', 'status');

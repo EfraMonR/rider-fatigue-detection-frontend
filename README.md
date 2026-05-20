@@ -1,4 +1,4 @@
-# SegVial — Frontend
+# Alert Ride — Frontend
 
 App móvil multiplataforma para detección de fatiga del conductor. Construida con **Ionic 7 + Angular 18 + Capacitor 6**. Diseñada exclusivamente para mobile (Android / iOS).
 
@@ -114,7 +114,7 @@ app.add_middleware(
         "http://localhost:8100",     # ng serve
         "http://localhost",          # WebView Android (Capacitor)
         "capacitor://localhost",     # WebView iOS (Capacitor)
-        "https://api.segvial.app",   # producción
+        "https://api.alertride.app",   # producción
     ],
     allow_credentials=True,  # obligatorio — el refresh token viaja en cookie httpOnly
     allow_methods=["*"],
@@ -151,7 +151,7 @@ export const environment = {
 ```typescript
 export const environment = {
   production: true,
-  apiUrl: 'https://api.segvial.app',
+  apiUrl: 'https://api.alertride.app',
 };
 ```
 
