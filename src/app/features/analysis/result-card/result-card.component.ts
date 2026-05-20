@@ -97,6 +97,6 @@ export class ResultCardComponent {
   }
 
   goToAlerts(): void {
-    this.router.navigateByUrl('/alerts');
+    this.router.navigateByUrl('/emergency');
   }
 }

@@ -29,7 +29,7 @@ export const routes: Routes = [
     loadComponent: () => import('./features/history/history-detail/history-detail.page').then(m => m.HistoryDetailPage),
   },
   {
-    path: 'alerts',
+    path: 'emergency',
     canActivate: [authGuard, onboardingGuard],
     loadComponent: () => import('./features/alerts/emergency-screen/emergency-screen.page').then(m => m.EmergencyScreenPage),
   },

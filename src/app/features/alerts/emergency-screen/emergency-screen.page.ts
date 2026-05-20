@@ -128,7 +128,7 @@ export class EmergencyScreenPage implements OnInit {
   }
 
   goBack(): void {
-    this.router.navigateByUrl('/tabs/dashboard');
+    this.router.navigateByUrl('/tabs/dashboard', { replaceUrl: true });
   }
 
   private async sendAlert(): Promise<void> {
