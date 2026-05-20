@@ -35,8 +35,8 @@ import { UserTag } from '../../profile/profile.types';
 export class TagSelectorComponent implements OnInit {
   private readonly profileService = inject(ProfileService);
 
-  @Input() selectedTagIds: number[] = [];
-  @Output() selectionChange = new EventEmitter<number[]>();
+  @Input() selectedTagIds: string[] = [];
+  @Output() selectionChange = new EventEmitter<string[]>();
 
   readonly tags = signal<UserTag[]>([]);
 
@@ -48,7 +48,7 @@ export class TagSelectorComponent implements OnInit {
     }
   }
 
-  toggle(id: number): void {
+  toggle(id: string): void {
     const updated = this.selectedTagIds.includes(id)
       ? this.selectedTagIds.filter(t => t !== id)
       : [...this.selectedTagIds, id];

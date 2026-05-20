@@ -1,12 +1,11 @@
 export interface UserTag {
-  id: number;
+  id: string;   // hex UUID from backend
   name: string;
 }
 
 export interface UserContact {
-  id: number;
+  id: string;   // UUID
   name: string;
-  phone: string;
-  email?: string | null;
-  is_primary: boolean;
+  email: string;
+  phone?: string | null;
 }

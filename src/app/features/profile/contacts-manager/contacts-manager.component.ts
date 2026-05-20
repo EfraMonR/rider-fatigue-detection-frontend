@@ -1,8 +1,6 @@
 import { Component, OnInit, ChangeDetectionStrategy, signal, inject } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
-import {
-  IonItem, IonInput, IonButton, IonIcon, IonNote, IonBadge, IonLabel, IonToggle,
-} from '@ionic/angular/standalone';
+import { IonItem, IonInput, IonButton, IonIcon, IonNote } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { addOutline, trashOutline, createOutline, checkmarkOutline, closeOutline } from 'ionicons/icons';
 import { ProfileService } from '../profile.service';
@@ -16,7 +14,7 @@ import { UserContact } from '../profile.types';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
-    IonItem, IonInput, IonButton, IonIcon, IonNote, IonBadge, IonLabel, IonToggle,
+    IonItem, IonInput, IonButton, IonIcon, IonNote,
   ],
   template: `
     <div class="contacts-section">
@@ -27,17 +25,13 @@ import { UserContact } from '../profile.types';
           @if (editingId() === contact.id) {
             <form [formGroup]="editForm" (ngSubmit)="saveEdit(contact.id)" class="contact-form">
               <ion-item>
-                <ion-input label="Nombre" labelPlacement="stacked" formControlName="name"></ion-input>
+                <ion-input label="Nombre *" labelPlacement="stacked" formControlName="name"></ion-input>
               </ion-item>
               <ion-item>
-                <ion-input label="Teléfono" labelPlacement="stacked" type="tel" formControlName="phone"></ion-input>
+                <ion-input label="Email *" labelPlacement="stacked" type="email" formControlName="email"></ion-input>
               </ion-item>
               <ion-item>
-                <ion-input label="Email (opcional)" labelPlacement="stacked" type="email" formControlName="email"></ion-input>
-              </ion-item>
-              <ion-item>
-                <ion-label>Contacto principal</ion-label>
-                <ion-toggle formControlName="is_primary" slot="end"></ion-toggle>
+                <ion-input label="Teléfono (opcional)" labelPlacement="stacked" type="tel" formControlName="phone"></ion-input>
               </ion-item>
               <div class="form-actions">
                 <ion-button type="submit" size="small" [disabled]="editForm.invalid || isSaving()">
@@ -54,22 +48,18 @@ import { UserContact } from '../profile.types';
             <div class="contact-row">
               <div class="contact-info">
                 <span class="contact-name">{{ contact.name }}</span>
-                @if (contact.is_primary) {
-                  <ion-badge color="primary" class="primary-badge">Principal</ion-badge>
+                <span class="contact-email">{{ contact.email }}</span>
+                @if (contact.phone) {
+                  <span class="contact-phone">{{ contact.phone }}</span>
                 }
-                <span class="contact-phone">{{ contact.phone }}</span>
               </div>
               <div class="contact-actions">
                 <ion-button fill="clear" size="small" (click)="startEdit(contact)" aria-label="Editar contacto">
                   <ion-icon name="create-outline" slot="icon-only"></ion-icon>
                 </ion-button>
                 @if (deletingId() === contact.id) {
-                  <ion-button size="small" color="danger" (click)="confirmDelete(contact.id)">
-                    Confirmar
-                  </ion-button>
-                  <ion-button fill="outline" size="small" (click)="deletingId.set(null)">
-                    No
-                  </ion-button>
+                  <ion-button size="small" color="danger" (click)="confirmDelete(contact.id)" [attr.aria-label]="'Confirmar eliminar ' + contact.name">Confirmar</ion-button>
+                  <ion-button fill="outline" size="small" (click)="deletingId.set(null)" [attr.aria-label]="'Cancelar eliminar ' + contact.name">No</ion-button>
                 } @else {
                   <ion-button fill="clear" size="small" color="danger" (click)="deletingId.set(contact.id)" aria-label="Eliminar contacto">
                     <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
@@ -90,14 +80,10 @@ import { UserContact } from '../profile.types';
             <ion-input label="Nombre *" labelPlacement="stacked" formControlName="name"></ion-input>
           </ion-item>
           <ion-item>
-            <ion-input label="Teléfono *" labelPlacement="stacked" type="tel" formControlName="phone"></ion-input>
+            <ion-input label="Email *" labelPlacement="stacked" type="email" formControlName="email"></ion-input>
           </ion-item>
           <ion-item>
-            <ion-input label="Email (opcional)" labelPlacement="stacked" type="email" formControlName="email"></ion-input>
-          </ion-item>
-          <ion-item>
-            <ion-label>Contacto principal</ion-label>
-            <ion-toggle formControlName="is_primary" slot="end"></ion-toggle>
+            <ion-input label="Teléfono (opcional)" labelPlacement="stacked" type="tel" formControlName="phone"></ion-input>
           </ion-item>
           <div class="form-actions">
             <ion-button type="submit" expand="block" [disabled]="addForm.invalid || isSaving()">
@@ -123,8 +109,7 @@ import { UserContact } from '../profile.types';
     .contact-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
     .contact-info { display: flex; flex-direction: column; gap: 2px; flex: 1; }
     .contact-name { font-weight: 500; }
-    .contact-phone { font-size: 13px; color: var(--ion-color-medium); }
-    .primary-badge { margin-left: 6px; font-size: 11px; }
+    .contact-email, .contact-phone { font-size: 13px; color: var(--ion-color-medium); }
     .contact-actions { display: flex; align-items: center; flex-shrink: 0; }
     .contact-form { padding: 4px 0; }
     .form-title { font-weight: 500; margin: 0 0 8px; }
@@ -140,23 +125,21 @@ export class ContactsManagerComponent implements OnInit {
   private readonly fb             = inject(FormBuilder);
 
   readonly contacts    = signal<UserContact[]>([]);
-  readonly editingId   = signal<number | null>(null);
-  readonly deletingId  = signal<number | null>(null);
+  readonly editingId   = signal<string | null>(null);
+  readonly deletingId  = signal<string | null>(null);
   readonly showAddForm = signal(false);
   readonly isSaving    = signal(false);
 
   readonly editForm = this.fb.group({
-    name:       ['', Validators.required],
-    phone:      ['', Validators.required],
-    email:      [''],
-    is_primary: [false],
+    name:  ['', Validators.required],
+    email: ['', [Validators.required, Validators.email]],
+    phone: [''],
   });
 
   readonly addForm = this.fb.group({
-    name:       ['', Validators.required],
-    phone:      ['', Validators.required],
-    email:      [''],
-    is_primary: [false],
+    name:  ['', Validators.required],
+    email: ['', [Validators.required, Validators.email]],
+    phone: [''],
   });
 
   constructor() {
@@ -175,10 +158,9 @@ export class ContactsManagerComponent implements OnInit {
     this.deletingId.set(null);
     this.editingId.set(contact.id);
     this.editForm.patchValue({
-      name:       contact.name,
-      phone:      contact.phone,
-      email:      contact.email ?? '',
-      is_primary: contact.is_primary,
+      name:  contact.name,
+      email: contact.email,
+      phone: contact.phone ?? '',
     });
   }
 
@@ -186,16 +168,15 @@ export class ContactsManagerComponent implements OnInit {
     this.editingId.set(null);
   }
 
-  async saveEdit(id: number): Promise<void> {
+  async saveEdit(id: string): Promise<void> {
     this.editForm.markAllAsTouched();
     if (this.editForm.invalid) return;
     this.isSaving.set(true);
     try {
       const updated = await this.profileService.updateContact(id, {
-        name:       this.editForm.value.name!,
-        phone:      this.editForm.value.phone!,
-        email:      this.editForm.value.email || undefined,
-        is_primary: this.editForm.value.is_primary ?? false,
+        name:  this.editForm.value.name ?? undefined,
+        email: this.editForm.value.email ?? undefined,
+        phone: this.editForm.value.phone || undefined,
       });
       this.contacts.update(cs => cs.map(c => c.id === id ? updated : c));
       this.editingId.set(null);
@@ -206,7 +187,7 @@ export class ContactsManagerComponent implements OnInit {
     }
   }
 
-  async confirmDelete(id: number): Promise<void> {
+  async confirmDelete(id: string): Promise<void> {
     try {
       await this.profileService.deleteContact(id);
       this.contacts.update(cs => cs.filter(c => c.id !== id));
@@ -222,13 +203,12 @@ export class ContactsManagerComponent implements OnInit {
     this.isSaving.set(true);
     try {
       const contact = await this.profileService.createContact({
-        name:       this.addForm.value.name!,
-        phone:      this.addForm.value.phone!,
-        email:      this.addForm.value.email || undefined,
-        is_primary: this.addForm.value.is_primary ?? false,
+        name:  this.addForm.value.name!,
+        email: this.addForm.value.email!,
+        phone: this.addForm.value.phone || undefined,
       });
       this.contacts.update(cs => [...cs, contact]);
-      this.addForm.reset({ is_primary: false });
+      this.addForm.reset();
       this.showAddForm.set(false);
     } catch (err: any) {
       this.notification.error(getErrorMessage(err?.code));

@@ -97,7 +97,7 @@ export class TagsManagerComponent implements OnInit {
     }
   }
 
-  async deleteTag(id: number): Promise<void> {
+  async deleteTag(id: string): Promise<void> {
     try {
       await this.profileService.deleteTag(id);
       this.tags.update(t => t.filter(tag => tag.id !== id));
