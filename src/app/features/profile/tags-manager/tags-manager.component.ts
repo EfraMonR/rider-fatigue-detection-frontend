@@ -27,7 +27,7 @@ import { UserTag } from '../profile.types';
             </ion-icon>
           </ion-chip>
         } @empty {
-          <ion-note color="medium">No tenés etiquetas. Agregá una abajo.</ion-note>
+          <ion-note color="medium">No tienes etiquetas. Agrega una a continuación.</ion-note>
         }
       </div>
 

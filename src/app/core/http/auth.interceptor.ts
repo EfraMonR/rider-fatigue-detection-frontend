@@ -38,7 +38,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
               });
               return next(retryReq);
             }
-            notify.error('Tu sesión expiró. Por favor, volvé a ingresar.');
+            notify.error('Tu sesión expiró. Por favor, vuelve a ingresar.');
             router.navigate(['/login'], { queryParams: { returnUrl: router.url } });
             return throwError(() => error);
           })

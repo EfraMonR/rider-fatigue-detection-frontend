@@ -20,7 +20,7 @@ import { UserProfile } from '../../../core/auth/auth.types';
 
       @if ((profile?.session_count ?? 0) < 5) {
         <ion-note color="medium">
-          Necesitás al menos 5 análisis para recalibrar (tenés {{ profile?.session_count ?? 0 }}).
+          Necesitas al menos 5 análisis para recalibrar (tienes {{ profile?.session_count ?? 0 }}).
         </ion-note>
       } @else {
         <form [formGroup]="form" (ngSubmit)="submit()">

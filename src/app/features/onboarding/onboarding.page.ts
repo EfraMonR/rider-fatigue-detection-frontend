@@ -136,13 +136,13 @@ export class OnboardingPage {
 
   private async handleSuccess(): Promise<void> {
     await this.auth.loadProfile();
-    this.notification.success('¡Perfil basal actualizado! Ahora podés comenzar tus viajes.');
+    this.notification.success('¡Perfil basal actualizado! Ya puedes comenzar tus viajes.');
     await this.router.navigateByUrl('/tabs/dashboard', { replaceUrl: true });
   }
 
   private handleError(err: AppError): void {
     if (err.code === 'FILE_TOO_LARGE') {
-      this.notification.warning('Archivo demasiado grande. Intentá con uno más pequeño.');
+      this.notification.warning('Archivo demasiado grande. Intenta con uno más pequeño.');
     } else {
       this.notification.error(getErrorMessage(err.code));
     }

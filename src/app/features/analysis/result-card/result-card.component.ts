@@ -38,7 +38,7 @@ const STRESS_LABELS: Record<string, string> = {
         @if (result.confidence_score * 100 < 80) {
           <div class="low-confidence-notice" role="alert">
             <ion-icon name="warning-outline"></ion-icon>
-            <span>Resultados preliminares. Volvé a probar en breve.</span>
+            <span>Resultados preliminares. Vuelve a intentarlo en un momento.</span>
           </div>
         }
 

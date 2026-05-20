@@ -209,7 +209,7 @@ export class UploadPage implements OnInit {
   private handleSuccess(result: AnalysisResult): void {
     this.result.set(result);
     if (result.confidence_score * 100 < 80) {
-      this.notification.warning('Resultados preliminares. Volvé a probar en breve.');
+      this.notification.warning('Resultados preliminares. Vuelve a intentarlo en un momento.');
     }
   }
 

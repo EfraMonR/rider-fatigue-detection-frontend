@@ -70,7 +70,7 @@ import { UserContact } from '../profile.types';
           }
         </div>
       } @empty {
-        <ion-note color="medium" class="empty-note">No tenés contactos registrados.</ion-note>
+        <ion-note color="medium" class="empty-note">No tienes contactos registrados.</ion-note>
       }
 
       @if (showAddForm()) {

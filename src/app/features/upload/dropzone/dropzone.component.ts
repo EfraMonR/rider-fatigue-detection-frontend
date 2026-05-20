@@ -25,7 +25,7 @@ import { cloudUploadOutline, documentOutline, closeCircleOutline } from 'ionicon
 
       @if (!selectedFile()) {
         <ion-icon name="cloud-upload-outline" class="dz-icon"></ion-icon>
-        <p class="dz-hint">Tocá para seleccionar o arrastrá un archivo aquí</p>
+        <p class="dz-hint">Toca para seleccionar o arrastra un archivo aquí</p>
         <span class="dz-meta">Formatos aceptados: {{ accept }} — máx. {{ maxSizeMB }} MB</span>
       } @else {
         <ion-icon name="document-outline" class="dz-icon dz-icon--file"></ion-icon>
