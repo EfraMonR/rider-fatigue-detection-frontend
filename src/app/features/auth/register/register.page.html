@@ -78,6 +78,7 @@
       type="submit"
       class="ion-margin-top"
       [disabled]="loading()"
+      [attr.aria-label]="loading() ? 'Creando cuenta, espere...' : null"
     >
       @if (loading()) { <ion-spinner name="crescent" /> } @else { Crear cuenta }
     </ion-button>

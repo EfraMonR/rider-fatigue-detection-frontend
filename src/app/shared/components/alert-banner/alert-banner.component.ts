@@ -36,7 +36,10 @@ import { AlertsService } from '../../../features/alerts/alerts.service';
       cursor: pointer;
       display: flex;
       align-items: center;
-      padding: 0;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 8px;
     }
   `],
   standalone: true,

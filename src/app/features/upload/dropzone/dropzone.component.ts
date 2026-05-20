@@ -88,6 +88,7 @@ import { cloudUploadOutline, documentOutline, closeCircleOutline } from 'ionicon
       margin-top: 8px;
       cursor: pointer;
       padding: 4px 8px;
+      min-height: 44px;
     }
   `],
 })

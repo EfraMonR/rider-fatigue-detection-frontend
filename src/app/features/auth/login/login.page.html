@@ -42,6 +42,7 @@
       type="submit"
       class="ion-margin-top"
       [disabled]="loading()"
+      [attr.aria-label]="loading() ? 'Iniciando sesión, espere...' : null"
     >
       @if (loading()) { <ion-spinner name="crescent" /> } @else { Iniciar sesión }
     </ion-button>

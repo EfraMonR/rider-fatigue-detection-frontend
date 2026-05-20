@@ -30,14 +30,14 @@ import { AppError } from '../../../core/errors/app-error';
       <div class="emergency-container">
 
         @if (isSending()) {
-          <div class="status-block">
+          <div class="status-block" role="status" aria-live="polite">
             <ion-spinner name="crescent" color="danger"></ion-spinner>
             <p>Enviando alerta a tus contactos...</p>
           </div>
         }
 
         @if (!isSending() && isSent()) {
-          <div class="status-block success">
+          <div class="status-block success" role="status" aria-live="polite">
             <ion-icon name="checkmark-circle-outline" color="success"></ion-icon>
             <h2>Alerta enviada</h2>
             <p>Tus contactos de emergencia fueron notificados.</p>
@@ -45,7 +45,7 @@ import { AppError } from '../../../core/errors/app-error';
         }
 
         @if (!isSending() && errorMessage()) {
-          <div class="status-block error">
+          <div class="status-block error" role="alert" aria-live="assertive">
             <ion-icon name="alert-circle-outline" color="danger"></ion-icon>
             <h2>No se pudo enviar</h2>
             <p>{{ errorMessage() }}</p>
