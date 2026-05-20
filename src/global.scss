@@ -17,7 +17,12 @@
 // Use class-based dark mode so ThemeService controls it
 @import "@ionic/angular/css/palettes/dark.class.css";
 
-// Typography
+// Typography — self-hosted via @fontsource/inter (no external requests)
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+
 :root {
   --ion-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
 }
