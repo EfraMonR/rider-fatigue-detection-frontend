@@ -19,7 +19,7 @@ const STRESS_LABELS: Record<string, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [IonCard, IonCardContent, IonButton, IonIcon, TrafficLightComponent, WeatherSummaryComponent],
   template: `
-    <ion-card class="result-card" [class.result-red]="result.traffic_light === 'Red'">
+    <ion-card class="result-card" [class]="'result-' + result.traffic_light.toLowerCase()">
       <ion-card-content>
 
         <div class="result-main">
@@ -61,8 +61,10 @@ const STRESS_LABELS: Record<string, string> = {
     </ion-card>
   `,
   styles: [`
-    .result-card { border-radius: 16px; margin: 16px 0; }
-    .result-card.result-red { border: 2px solid var(--ion-color-danger); }
+    .result-card { border-radius: 16px; margin: 16px 0; border: 2px solid transparent; }
+    .result-card.result-green  { border-color: var(--ion-color-success); background: rgba(var(--ion-color-success-rgb), 0.04); }
+    .result-card.result-yellow { border-color: var(--ion-color-warning); background: rgba(var(--ion-color-warning-rgb), 0.06); }
+    .result-card.result-red    { border-color: var(--ion-color-danger);  background: rgba(var(--ion-color-danger-rgb),  0.04); }
     .result-main { display: flex; align-items: center; gap: 16px; }
     .result-info { flex: 1; }
     .verdict { font-size: 18px; font-weight: 700; margin: 0 0 4px; }
