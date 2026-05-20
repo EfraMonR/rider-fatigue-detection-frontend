@@ -1,10 +1,10 @@
-<ion-header>
-  <ion-toolbar color="primary">
-    <ion-title>Crear cuenta</ion-title>
-  </ion-toolbar>
-</ion-header>
-
 <ion-content class="ion-padding">
+  <div class="brand-block">
+    <img src="assets/icons/isotipo.svg" alt="" class="brand-logo" aria-hidden="true"/>
+    <h1 class="brand-name">Alert Ride</h1>
+    <p class="brand-sub">Crear cuenta</p>
+  </div>
+
   <form [formGroup]="form" (ngSubmit)="submit()">
     <ion-item [class.ion-invalid]="nameInvalid">
       <ion-label position="floating">Nombre</ion-label>
@@ -15,7 +15,7 @@
         aria-label="Nombre"
       />
       @if (nameInvalid) {
-        <ion-note slot="error">Ingresá tu nombre (mínimo 2 caracteres).</ion-note>
+        <ion-note slot="error">Ingresa tu nombre (mínimo 2 caracteres).</ion-note>
       }
     </ion-item>
 
@@ -29,7 +29,7 @@
         aria-label="Email"
       />
       @if (emailInvalid) {
-        <ion-note slot="error">Ingresá un email válido.</ion-note>
+        <ion-note slot="error">Ingresa un email válido.</ion-note>
       }
     </ion-item>
 

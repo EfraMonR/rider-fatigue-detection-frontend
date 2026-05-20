@@ -3,7 +3,7 @@ import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Va
 import { Router, RouterLink } from '@angular/router';
 import { inject } from '@angular/core';
 import {
-  IonHeader, IonToolbar, IonTitle, IonContent, IonItem, IonLabel,
+  IonContent, IonItem, IonLabel,
   IonInput, IonButton, IonNote, IonSpinner,
 } from '@ionic/angular/standalone';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -19,12 +19,12 @@ function passwordsMatch(control: AbstractControl): ValidationErrors | null {
 @Component({
   selector: 'app-register',
   templateUrl: 'register.page.html',
+  styleUrls: ['register.page.scss'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule, RouterLink, ErrorMessagePipe,
-    IonHeader, IonToolbar, IonTitle, IonContent,
-    IonItem, IonLabel, IonInput, IonButton, IonNote, IonSpinner,
+    IonContent, IonItem, IonLabel, IonInput, IonButton, IonNote, IonSpinner,
   ],
 })
 export class RegisterPage {

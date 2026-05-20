@@ -3,7 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { inject } from '@angular/core';
 import {
-  IonHeader, IonToolbar, IonTitle, IonContent, IonItem, IonLabel,
+  IonContent, IonItem, IonLabel,
   IonInput, IonButton, IonNote, IonSpinner,
 } from '@ionic/angular/standalone';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -13,12 +13,12 @@ import { AppError } from '../../../core/errors/app-error';
 @Component({
   selector: 'app-login',
   templateUrl: 'login.page.html',
+  styleUrls: ['login.page.scss'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule, RouterLink, ErrorMessagePipe,
-    IonHeader, IonToolbar, IonTitle, IonContent,
-    IonItem, IonLabel, IonInput, IonButton, IonNote, IonSpinner,
+    IonContent, IonItem, IonLabel, IonInput, IonButton, IonNote, IonSpinner,
   ],
 })
 export class LoginPage {

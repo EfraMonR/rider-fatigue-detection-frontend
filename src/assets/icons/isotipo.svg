@@ -1,0 +1,26 @@
+<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <clipPath id="c">
+      <circle cx="32" cy="32" r="30"/>
+    </clipPath>
+  </defs>
+
+  <!-- Background -->
+  <circle cx="32" cy="32" r="30" fill="#1E3A8A"/>
+
+  <g clip-path="url(#c)">
+    <!-- Helmet shell (white) -->
+    <path
+      d="M11,47 C7,47 6,43 6,38 L6,32 C6,17 15,8 30,8 C45,8 54,17 54,32 L54,38 C54,43 53,47 49,47 Z"
+      fill="white"
+    />
+    <!-- Visor band (blue) -->
+    <rect x="10" y="27" width="40" height="12" rx="4" fill="#1E3A8A"/>
+    <!-- Subtle visor glare -->
+    <rect x="10" y="27" width="40" height="3" rx="1.5" fill="rgba(255,255,255,0.12)"/>
+
+    <!-- Alert signal arcs (orange) -->
+    <path d="M54 22 Q62 32 54 42" stroke="#F97316" stroke-width="3"   stroke-linecap="round" fill="none"/>
+    <path d="M58 16 Q68 32 58 48" stroke="#F97316" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.55"/>
+  </g>
+</svg>

@@ -1,0 +1,26 @@
+.brand-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 0 28px;
+}
+
+.brand-logo {
+  width: 56px;
+  height: 56px;
+  margin-bottom: 10px;
+}
+
+.brand-name {
+  color: var(--ion-color-primary);
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0 0 2px;
+  letter-spacing: -0.3px;
+}
+
+.brand-sub {
+  color: var(--ion-color-medium);
+  font-size: 13px;
+  margin: 0;
+}
