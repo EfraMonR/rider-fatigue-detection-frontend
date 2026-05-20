@@ -84,16 +84,56 @@ docker compose up --build
 # Instalar dependencias
 npm install
 
-# Dev en browser (con backend ya corriendo)
-ionic serve
+# Dev en browser — siempre usar el puerto 8100
+npx ng serve --port 8100
+# App disponible en http://localhost:8100
+# El proxy reenvía /auth /analysis /user /history /stats /alerts /health → localhost:8000
 
-# Dev en emulador Android (el backend debe estar en localhost del host;
+# Dev en emulador Android (el backend debe estar corriendo en el host;
 # Android lo accede como 10.0.2.2)
 ionic capacitor run android --livereload --external
 
 # Dev en simulador iOS
 ionic capacitor run ios --livereload --external
 ```
+
+> **Backend requerido:** el backend FastAPI debe estar corriendo en `http://localhost:8000` antes de iniciar el frontend. Ver repo `rider-fatigue-detection-backend`.
+
+---
+
+## CORS en el backend
+
+Para que el APK (Capacitor) y la PWA funcionen, el backend FastAPI debe tener configurado:
+
+```python
+from fastapi.middleware.cors import CORSMiddleware
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:8100",     # ng serve
+        "http://localhost",          # WebView Android (Capacitor)
+        "capacitor://localhost",     # WebView iOS (Capacitor)
+        "https://api.segvial.app",   # producción
+    ],
+    allow_credentials=True,  # obligatorio — el refresh token viaja en cookie httpOnly
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+```
+
+> ⚠️ No usar `allow_origins=["*"]` con `allow_credentials=True` — FastAPI lo rechaza en startup.
+
+---
+
+## Credenciales de prueba
+
+Para smoke tests contra el backend local:
+
+| Campo | Valor |
+|---|---|
+| Email | `testuser_suite@example.com` |
+| Password | `TestPass@2026!` |
 
 ---
 
@@ -103,8 +143,7 @@ ionic capacitor run ios --livereload --external
 ```typescript
 export const environment = {
   production: false,
-  apiUrl: 'http://localhost:8000',          // browser
-  // apiUrl: 'http://10.0.2.2:8000',        // emulador Android
+  apiUrl: '',  // vacío = same-origin, proxiado por proxy.conf.json
 };
 ```
 
