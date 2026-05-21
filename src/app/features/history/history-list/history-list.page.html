@@ -65,7 +65,7 @@
               <p class="item-tags">{{ item.tags.join(' · ') }}</p>
             }
           </ion-label>
-          <ion-note slot="end" class="confidence">{{ (item.confidence_score * 100).toFixed(0) }}%</ion-note>
+          <ion-note slot="end" class="confidence">{{ item.confidence_score }}%</ion-note>
         </ion-item>
       }
     </ion-list>

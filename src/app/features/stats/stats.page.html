@@ -6,7 +6,7 @@
     <ion-refresher-content></ion-refresher-content>
   </ion-refresher>
 
-  <ion-segment [value]="activeTab()" (ionChange)="onTabChange($event)" aria-label="Sección de estadísticas">
+  <ion-segment [value]="activeTab()" (ionChange)="onTabChange($event)" scrollable aria-label="Sección de estadísticas">
     <ion-segment-button value="trends">
       <ion-label>Tendencias</ion-label>
     </ion-segment-button>
@@ -109,7 +109,7 @@
       } @else {
         <div class="empty-state ion-text-center">
           <ion-icon name="stats-chart-outline" class="empty-icon"></ion-icon>
-          <p>Sin datos de correlaciones disponibles.</p>
+          <p>{{ correlationsMessage() ?? 'Sin datos de correlaciones disponibles.' }}</p>
         </div>
       }
     }

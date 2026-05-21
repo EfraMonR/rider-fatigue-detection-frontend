@@ -52,7 +52,8 @@ export class StatsPage implements OnInit {
   readonly isLoading     = signal(true);
   readonly trendsData    = signal<TrendsResponse | null>(null);
   readonly distributionData = signal<DistributionResponse | null>(null);
-  readonly correlations  = signal<CorrelationItem[]>([]);
+  readonly correlations        = signal<CorrelationItem[]>([]);
+  readonly correlationsMessage = signal<string | null>(null);
 
   readonly lineChartOptions: ChartOptions<'line'> = {
     responsive: true,
@@ -168,8 +169,10 @@ export class StatsPage implements OnInit {
     try {
       const data = await this.statsService.getCorrelations();
       this.correlations.set(data.points);
+      this.correlationsMessage.set(data.points.length === 0 ? (data.message ?? null) : null);
     } catch {
       this.correlations.set([]);
+      this.correlationsMessage.set(null);
     }
   }
 }

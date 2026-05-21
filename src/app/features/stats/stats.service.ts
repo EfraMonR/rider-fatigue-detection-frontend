@@ -31,12 +31,7 @@ export class StatsService {
   }
 
   async getCorrelations(): Promise<CorrelationsResponse> {
-    const key = 'stats:correlations';
-    const cached = await this.cache.get<CorrelationsResponse>(key);
-    if (cached) return cached;
-    const data = await firstValueFrom(this.api.get<CorrelationsResponse>('/stats/correlations'));
-    await this.cache.set(key, data, TTL);
-    return data;
+    return firstValueFrom(this.api.get<CorrelationsResponse>('/stats/correlations'));
   }
 
   async invalidateAll(): Promise<void> {

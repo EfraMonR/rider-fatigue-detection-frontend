@@ -22,6 +22,7 @@ import { LocalInferenceService } from '../../core/offline/local-inference.servic
 import { SyncQueueService } from '../../core/offline/sync-queue.service';
 import { getErrorMessage } from '../../core/errors/error-dictionary';
 import { AppError } from '../../core/errors/app-error';
+import { StatsService } from '../stats/stats.service';
 
 const OFFLINE_FILE_LIMIT_MB = 1;
 
@@ -58,6 +59,7 @@ export class UploadPage implements OnInit {
   private readonly network         = inject(NetworkStatusService);
   private readonly localInference  = inject(LocalInferenceService);
   private readonly syncQueue       = inject(SyncQueueService);
+  private readonly statsService    = inject(StatsService);
   private readonly modalCtrl       = inject(ModalController);
 
   readonly activeSegment  = signal<'file' | 'manual'>('file');
@@ -208,7 +210,8 @@ export class UploadPage implements OnInit {
 
   private handleSuccess(result: AnalysisResult): void {
     this.result.set(result);
-    if (result.confidence_score * 100 < 80) {
+    this.statsService.invalidateAll();
+    if (result.confidence_score < 80) {
       this.notification.warning('Resultados preliminares. Vuelve a intentarlo en un momento.');
     }
   }

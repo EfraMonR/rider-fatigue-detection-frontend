@@ -24,11 +24,21 @@ export interface ManualFormValue {
 
             <ion-item class="row-field">
               <ion-input
-                label="Timestamp"
+                label="Fecha"
                 labelPlacement="stacked"
-                type="datetime-local"
-                formControlName="timestamp"
-                [attr.aria-label]="'Timestamp fila ' + (i + 1)">
+                type="date"
+                formControlName="date"
+                [attr.aria-label]="'Fecha fila ' + (i + 1)">
+              </ion-input>
+            </ion-item>
+
+            <ion-item class="row-field">
+              <ion-input
+                label="Hora"
+                labelPlacement="stacked"
+                type="time"
+                formControlName="time"
+                [attr.aria-label]="'Hora fila ' + (i + 1)">
               </ion-input>
             </ion-item>
 
@@ -58,7 +68,7 @@ export interface ManualFormValue {
 
           @if (isRowInvalid(i)) {
             <ion-note color="danger" class="row-error">
-              BPM debe ser un número entre 30 y 220. Timestamp es requerido.
+              BPM debe ser entre 30 y 220. Fecha y hora son requeridas.
             </ion-note>
           }
         }
@@ -94,7 +104,7 @@ export interface ManualFormValue {
     .series-list { margin-bottom: 12px; }
     .series-row {
       display: grid;
-      grid-template-columns: 24px 1fr 1fr auto;
+      grid-template-columns: 24px 1fr 1fr 1fr auto;
       align-items: center;
       gap: 4px;
       margin-bottom: 4px;
@@ -145,8 +155,8 @@ export class ManualFormComponent {
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
 
-    const series: ManualInputSeries[] = this.seriesArray.value.map((r: { timestamp: string; bpm: string | number }) => ({
-      timestamp: r.timestamp.length === 16 ? r.timestamp + ':00Z' : r.timestamp,
+    const series: ManualInputSeries[] = this.seriesArray.value.map((r: { date: string; time: string; bpm: string | number }) => ({
+      timestamp: `${r.date}T${r.time}:00Z`,
       bpm: Number(r.bpm),
     }));
     this.submitForm.emit({ series });
@@ -154,8 +164,9 @@ export class ManualFormComponent {
 
   private createRow(): FormGroup {
     return this.fb.group({
-      timestamp: ['', Validators.required],
-      bpm:       [null, [Validators.required, Validators.min(30), Validators.max(220)]],
+      date: ['', Validators.required],
+      time: ['', Validators.required],
+      bpm:  [null, [Validators.required, Validators.min(30), Validators.max(220)]],
     });
   }
 }

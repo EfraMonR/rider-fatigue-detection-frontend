@@ -12,7 +12,7 @@ export interface AnalysisResult {
   traffic_light: TrafficLight;
   stress_level: StressLevel;
   verdict: Verdict;
-  confidence_score: number; // float 0–1 from backend
+  confidence_score: number; // integer 0–100 from backend
   weather_impact: WeatherImpact | null;
   risk_score: number; // 0–100
 }
