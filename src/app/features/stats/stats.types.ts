@@ -28,14 +28,17 @@ export interface DistributionResponse {
   message: string;
 }
 
-export interface CorrelationItem {
-  factor: string;
-  impact: 'low' | 'moderate' | 'high';
-  description: string;
+export interface CorrelationPoint {
+  weather_severity: string;
+  session_count: number;
+  avg_risk_score: number;
+  green_count: number;
+  yellow_count: number;
+  red_count: number;
 }
 
 export interface CorrelationsResponse {
   sufficient_data: boolean;
-  message: string;
-  points: CorrelationItem[];
+  message?: string;
+  points: CorrelationPoint[];
 }

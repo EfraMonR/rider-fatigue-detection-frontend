@@ -7,6 +7,7 @@ import { environment } from '../../../environments/environment';
 @Injectable({ providedIn: 'root' })
 export class NetworkStatusService {
   private readonly _subject = new BehaviorSubject<boolean>(true);
+  private _poller: ReturnType<typeof setInterval> | null = null;
 
   readonly isOnline$ = this._subject.asObservable().pipe(
     distinctUntilChanged(),
@@ -32,6 +33,21 @@ export class NetworkStatusService {
       this._subject.next(navigator.onLine);
       window.addEventListener('online', () => this._subject.next(true));
       window.addEventListener('offline', () => this._subject.next(false));
+    }
+  }
+
+  startOfflinePoller(intervalMs = 10_000): void {
+    if (this._poller) return;
+    this._poller = setInterval(async () => {
+      const online = await this.checkInitialConnectivity();
+      if (online) this.stopOfflinePoller();
+    }, intervalMs);
+  }
+
+  stopOfflinePoller(): void {
+    if (this._poller) {
+      clearInterval(this._poller);
+      this._poller = null;
     }
   }
 

@@ -1,4 +1,4 @@
-<app-header title="Inicio"></app-header>
+<app-header title="Inicio" [showLogout]="true"></app-header>
 
 <ion-content>
 
@@ -22,12 +22,23 @@
       <app-skeleton-loader [lines]="4"></app-skeleton-loader>
     }
 
-    @if (!isLoading() && latestResult()) {
+    @if (!isLoading() && latestResult() && isFromToday()) {
       <div class="section-header">
         <h3 class="section-title">Último análisis</h3>
-        <span class="section-date">{{ latestDate() | date:'dd/MM/yyyy HH:mm' }}</span>
+        <span class="section-date">{{ latestDate() | date:'HH:mm' }}</span>
       </div>
       <app-result-card [result]="latestResult()!"></app-result-card>
+    }
+
+    @if (!isLoading() && latestResult() && !isFromToday()) {
+      <div class="empty-state">
+        <ion-icon name="pulse-outline" class="empty-icon"></ion-icon>
+        <h3>¿Cómo te encuentras hoy?</h3>
+        <p>Tu último análisis fue el {{ latestDate() | date:'dd/MM/yyyy' }}. Realiza uno nuevo antes de salir.</p>
+        <ion-button [routerLink]="'/tabs/upload'" fill="outline">
+          Ir a Análisis
+        </ion-button>
+      </div>
     }
 
     @if (!isLoading() && !latestResult()) {

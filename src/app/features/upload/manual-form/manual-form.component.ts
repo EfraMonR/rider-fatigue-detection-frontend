@@ -17,6 +17,8 @@ export interface ManualFormValue {
   template: `
     <form [formGroup]="form" (ngSubmit)="submit()">
 
+      <p class="bpm-hint">Ingresa tus <strong>pulsaciones por minuto (BPM)</strong> — puedes medirlas con un reloj inteligente o sensor cardíaco.</p>
+
       <div formArrayName="series" class="series-list">
         @for (row of seriesArray.controls; track $index; let i = $index) {
           <div [formGroupName]="i" class="series-row">
@@ -24,21 +26,12 @@ export interface ManualFormValue {
 
             <ion-item class="row-field">
               <ion-input
-                label="Fecha"
+                label="Fecha y hora"
                 labelPlacement="stacked"
-                type="date"
-                formControlName="date"
-                [attr.aria-label]="'Fecha fila ' + (i + 1)">
-              </ion-input>
-            </ion-item>
-
-            <ion-item class="row-field">
-              <ion-input
-                label="Hora"
-                labelPlacement="stacked"
-                type="time"
-                formControlName="time"
-                [attr.aria-label]="'Hora fila ' + (i + 1)">
+                type="datetime-local"
+                step="1"
+                formControlName="datetime"
+                [attr.aria-label]="'Fecha y hora fila ' + (i + 1)">
               </ion-input>
             </ion-item>
 
@@ -79,7 +72,7 @@ export interface ManualFormValue {
         expand="block"
         class="add-btn"
         (click)="addRow()"
-        [disabled]="seriesArray.length >= 50"
+        [disabled]="seriesArray.length >= 50 || lastRowBpmEmpty()"
         aria-label="Agregar fila">
         <ion-icon name="add-outline" slot="start"></ion-icon>
         Agregar fila
@@ -101,10 +94,11 @@ export interface ManualFormValue {
     </form>
   `,
   styles: [`
+    .bpm-hint { font-size: 13px; color: var(--ion-color-medium); margin: 0 0 12px; line-height: 1.4; }
     .series-list { margin-bottom: 12px; }
     .series-row {
       display: grid;
-      grid-template-columns: 24px 1fr 1fr 1fr auto;
+      grid-template-columns: 24px 1.5fr 1fr auto;
       align-items: center;
       gap: 4px;
       margin-bottom: 4px;
@@ -134,6 +128,17 @@ export class ManualFormComponent {
     addIcons({ addOutline, trashOutline, sendOutline });
   }
 
+  lastRowBpmEmpty(): boolean {
+    const last = this.seriesArray.at(this.seriesArray.length - 1) as FormGroup;
+    const bpm = last.get('bpm')?.value;
+    return bpm === null || bpm === '';
+  }
+
+  reset(): void {
+    this.seriesArray.clear();
+    this.seriesArray.push(this.createRow());
+  }
+
   addRow(): void {
     if (this.seriesArray.length < 50) {
       this.seriesArray.push(this.createRow());
@@ -155,18 +160,21 @@ export class ManualFormComponent {
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
 
-    const series: ManualInputSeries[] = this.seriesArray.value.map((r: { date: string; time: string; bpm: string | number }) => ({
-      timestamp: `${r.date}T${r.time}:00Z`,
+    const series: ManualInputSeries[] = this.seriesArray.value.map((r: { datetime: string; bpm: string | number }) => ({
+      timestamp: `${r.datetime}Z`,
       bpm: Number(r.bpm),
     }));
     this.submitForm.emit({ series });
   }
 
   private createRow(): FormGroup {
+    const now = new Date();
+    // Format as YYYY-MM-DDTHH:MM:SS for datetime-local with step="1"
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const datetime = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
     return this.fb.group({
-      date: ['', Validators.required],
-      time: ['', Validators.required],
-      bpm:  [null, [Validators.required, Validators.min(30), Validators.max(220)]],
+      datetime: [datetime, Validators.required],
+      bpm:      [null, [Validators.required, Validators.min(30), Validators.max(220)]],
     });
   }
 }

@@ -1,4 +1,5 @@
 import { Component, ChangeDetectionStrategy, signal, computed, inject, OnInit } from '@angular/core';
+import { ViewWillEnter } from '@ionic/angular';
 import {
   IonContent, IonRefresher, IonRefresherContent,
   IonSegment, IonSegmentButton, IonLabel,
@@ -11,7 +12,7 @@ import type { ChartData, ChartOptions } from 'chart.js';
 import { AppHeaderComponent } from '../../shared/components/app-header/app-header.component';
 import { SkeletonLoaderComponent } from '../../shared/components/skeleton-loader/skeleton-loader.component';
 import { StatsService } from './stats.service';
-import { TrendsResponse, DistributionResponse, CorrelationItem, TrendPeriod } from './stats.types';
+import { TrendsResponse, DistributionResponse, CorrelationPoint, TrendPeriod } from './stats.types';
 
 type StatsTab = 'trends' | 'distribution' | 'correlations';
 
@@ -29,6 +30,31 @@ type StatsTab = 'trends' | 'distribution' | 'correlations';
     AppHeaderComponent, SkeletonLoaderComponent,
   ],
   styles: [`
+    .summary-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+    .summary-card {
+      background: var(--ion-color-light);
+      border-radius: 14px;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .summary-card.success { background: rgba(var(--ion-color-success-rgb), 0.12); }
+    .summary-card.danger  { background: rgba(var(--ion-color-danger-rgb),  0.12); }
+    .summary-card.up      { background: rgba(var(--ion-color-danger-rgb),  0.10); }
+    .summary-card.down    { background: rgba(var(--ion-color-success-rgb), 0.10); }
+    .card-label { font-size: 12px; color: var(--ion-color-medium); margin-bottom: 4px; }
+    .card-value { font-size: 26px; font-weight: 700; color: var(--ion-color-dark); }
+    .card-sub   { font-size: 12px; color: var(--ion-color-medium); margin-top: 2px; }
+    .summary-card.success .card-value { color: var(--ion-color-success); }
+    .summary-card.danger  .card-value { color: var(--ion-color-danger); }
+    .summary-card.up      .card-value { color: var(--ion-color-danger); }
+    .summary-card.down    .card-value { color: var(--ion-color-success); }
     ion-segment { margin: 12px 16px; }
     .period-toggle { display: flex; gap: 8px; margin-bottom: 16px; }
     .chart-container { position: relative; height: 260px; }
@@ -44,7 +70,7 @@ type StatsTab = 'trends' | 'distribution' | 'correlations';
     .empty-state p { color: var(--ion-color-medium); font-size: 14px; }
   `],
 })
-export class StatsPage implements OnInit {
+export class StatsPage implements OnInit, ViewWillEnter {
   private readonly statsService = inject(StatsService);
 
   readonly activeTab     = signal<StatsTab>('trends');
@@ -52,8 +78,33 @@ export class StatsPage implements OnInit {
   readonly isLoading     = signal(true);
   readonly trendsData    = signal<TrendsResponse | null>(null);
   readonly distributionData = signal<DistributionResponse | null>(null);
-  readonly correlations        = signal<CorrelationItem[]>([]);
+  readonly correlations        = signal<CorrelationPoint[]>([]);
   readonly correlationsMessage = signal<string | null>(null);
+
+  readonly totalSessions = computed(() => this.distributionData()?.total ?? 0);
+
+  readonly fitPercent = computed(() => {
+    const d = this.distributionData();
+    if (!d || d.total === 0) return null;
+    const fit = (d.distribution.find(i => i.traffic_light === 'Green')?.count  ?? 0)
+              + (d.distribution.find(i => i.traffic_light === 'Yellow')?.count ?? 0);
+    return Math.round((fit / d.total) * 100);
+  });
+
+  readonly unfitPercent = computed(() => {
+    const d = this.distributionData();
+    if (!d || d.total === 0) return null;
+    const unfit = d.distribution.find(i => i.traffic_light === 'Red')?.count ?? 0;
+    return Math.round((unfit / d.total) * 100);
+  });
+
+  readonly trendDirection = computed((): 'up' | 'down' | 'stable' | null => {
+    const d = this.trendsData();
+    if (!d || d.points.length < 2) return null;
+    const first = d.points[0].avg_risk_score;
+    const last  = d.points[d.points.length - 1].avg_risk_score;
+    return last > first + 2 ? 'up' : last < first - 2 ? 'down' : 'stable';
+  });
 
   readonly lineChartOptions: ChartOptions<'line'> = {
     responsive: true,
@@ -115,6 +166,17 @@ export class StatsPage implements OnInit {
     await this.loadCurrentTab();
   }
 
+  async ionViewWillEnter(): Promise<void> {
+    await this.statsService.invalidateAll();
+    this.isLoading.set(true);
+    await Promise.all([
+      this.loadTrends(),
+      this.loadDistribution(),
+      this.activeTab() === 'correlations' ? this.loadCorrelations() : Promise.resolve(),
+    ]);
+    this.isLoading.set(false);
+  }
+
   async onRefresh(event: Event): Promise<void> {
     await this.statsService.invalidateAll();
     await this.loadCurrentTab();
@@ -131,8 +193,22 @@ export class StatsPage implements OnInit {
     await this.loadTrends();
   }
 
-  impactColor(impact: CorrelationItem['impact']): string {
-    return { low: 'success', moderate: 'warning', high: 'danger' }[impact];
+  severityLabel(s: string): string {
+    const map: Record<string, string> = {
+      none:     'Sin condición climática',
+      info:     'Condición informativa',
+      low:      'Impacto leve',
+      moderate: 'Impacto moderado',
+      high:     'Impacto alto',
+    };
+    return map[s] ?? s;
+  }
+
+  severityColor(s: string): string {
+    const map: Record<string, string> = {
+      none: 'medium', info: 'primary', low: 'success', moderate: 'warning', high: 'danger',
+    };
+    return map[s] ?? 'medium';
   }
 
   private async loadCurrentTab(): Promise<void> {

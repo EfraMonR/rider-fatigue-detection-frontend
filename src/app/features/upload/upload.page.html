@@ -1,4 +1,4 @@
-<app-header title="Análisis"></app-header>
+<app-header title="Análisis" [showLogout]="true"></app-header>
 
 <ion-content class="ion-padding">
 
@@ -10,6 +10,13 @@
       <ion-label>Manual</ion-label>
     </ion-segment-button>
   </ion-segment>
+
+  @if (geoStatus() === 'ok') {
+    <ion-chip color="success" style="margin: 4px 0 8px">
+      <ion-icon name="location-sharp"></ion-icon>
+      <ion-label>Ubicación activa</ion-label>
+    </ion-chip>
+  }
 
   <app-tag-selector
     [selectedTagIds]="selectedTagIds()"

@@ -1,8 +1,6 @@
 # Alert Ride — Frontend
 
-App móvil multiplataforma para detección de fatiga del conductor. Construida con **Ionic 7 + Angular 18 + Capacitor 6**. Diseñada exclusivamente para mobile (Android / iOS).
-
-> **Cómo usar este archivo:** copialo como `README.md` en la raíz del repo `rider-fatigue-detection-frontend` cuando lo crees.
+App móvil multiplataforma para detección de fatiga del conductor. Construida con **Ionic 8 + Angular 20 + Capacitor 8**. Diseñada exclusivamente para mobile (Android / iOS).
 
 ---
 
@@ -43,10 +41,11 @@ docker compose up --build
 
 | Capa | Tecnología | Versión |
 |---|---|---|
-| Framework UI | Ionic | 7+ |
-| Framework Angular | Angular | 18.2.2 |
-| Plataforma nativa | Capacitor | 6+ |
-| Runtime | Node / npm | 20.9.0 / 10.1.0 |
+| Framework UI | Ionic | 8+ |
+| Framework Angular | Angular | 20+ |
+| Plataforma nativa | Capacitor | 8.3.4 |
+| Runtime | Node / npm | 24+ / 10+ |
+| TypeScript | — | 5.9 |
 | Estado | Signals + RxJS | Angular nativo |
 | HTTP | HttpClient + CapacitorHttp | — |
 | Formularios | Reactive Forms | — |
@@ -70,7 +69,7 @@ docker compose up --build
 
 ## Requisitos
 
-- Node 20.9.0 + npm 10.1.0
+- Node 24+ + npm 10+
 - Ionic CLI: `npm i -g @ionic/cli`
 - Android Studio (con Android SDK API 34+) para builds Android
 - Xcode 15+ para builds iOS (solo macOS)
@@ -84,10 +83,16 @@ docker compose up --build
 # Instalar dependencias
 npm install
 
-# Dev en browser — siempre usar el puerto 8100
-npx ng serve --port 8100
-# App disponible en http://localhost:8100
+# Dev en browser (puerto 4200 por defecto)
+npm start
+# App disponible en http://localhost:4200
 # El proxy reenvía /auth /analysis /user /history /stats /alerts /health → localhost:8000
+
+# Dev en browser con HTTPS — necesario para habilitar GPS desde dispositivos móviles en la misma red
+ng serve --ssl --host 0.0.0.0
+# App disponible en https://<IP-del-PC>:4200
+# El navegador mostrará advertencia de certificado autofirmado — aceptar para continuar
+# GPS requiere HTTPS en navegadores móviles modernos (excepción: localhost en el mismo dispositivo)
 
 # Dev en emulador Android (el backend debe estar corriendo en el host;
 # Android lo accede como 10.0.2.2)

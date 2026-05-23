@@ -72,11 +72,11 @@ export class AuthService {
   async logout(): Promise<void> {
     try {
       await firstValueFrom(this.api.post('/auth/logout', {}));
-    } finally {
-      this._accessToken.set(null);
-      this._profileStatus.set('new');
-      this._sessionCount.set(0);
-    }
+    } catch { /* always clear local session regardless of backend response */ }
+    this._accessToken.set(null);
+    this._profileStatus.set('new');
+    this._sessionCount.set(0);
+    this._baselineBpm.set(null);
   }
 
   async loadProfile(): Promise<void> {

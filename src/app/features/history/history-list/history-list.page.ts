@@ -1,4 +1,5 @@
-import { Component, ChangeDetectionStrategy, signal, computed, inject, OnInit } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal, computed, inject } from '@angular/core';
+import { ViewWillEnter } from '@ionic/angular';
 import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import {
@@ -13,6 +14,7 @@ import { AppHeaderComponent } from '../../../shared/components/app-header/app-he
 import { SkeletonLoaderComponent } from '../../../shared/components/skeleton-loader/skeleton-loader.component';
 import { TrafficLightComponent } from '../../dashboard/traffic-light/traffic-light.component';
 import { HistoryService } from '../history.service';
+import { NotificationService } from '../../../core/notifications/notification.service';
 import { HistoryItem } from '../history.types';
 import { StressLevel } from '../../analysis/analysis.types';
 
@@ -49,8 +51,9 @@ const LIMIT = 10;
     .empty-state p  { font-size: 14px; color: var(--ion-color-medium); margin: 0 0 20px; }
   `],
 })
-export class HistoryListPage implements OnInit {
-  private readonly historyService = inject(HistoryService);
+export class HistoryListPage implements ViewWillEnter {
+  private readonly historyService  = inject(HistoryService);
+  private readonly notification    = inject(NotificationService);
 
   readonly items        = signal<HistoryItem[]>([]);
   readonly isLoading    = signal(true);
@@ -72,7 +75,8 @@ export class HistoryListPage implements OnInit {
 
   constructor() { addIcons({ timeOutline }); }
 
-  async ngOnInit(): Promise<void> {
+  async ionViewWillEnter(): Promise<void> {
+    await this.historyService.invalidateSummary();
     await this.load(true);
   }
 
@@ -95,12 +99,24 @@ export class HistoryListPage implements OnInit {
 
   onDateFromChange(event: Event): void {
     this.dateFrom.set((event as CustomEvent).detail.value ?? '');
+    if (this.isInvalidDateRange()) return;
     this.load(true);
   }
 
   onDateToChange(event: Event): void {
     this.dateTo.set((event as CustomEvent).detail.value ?? '');
+    if (this.isInvalidDateRange()) return;
     this.load(true);
+  }
+
+  private isInvalidDateRange(): boolean {
+    const from = this.dateFrom();
+    const to   = this.dateTo();
+    if (from && to && from > to) {
+      this.notification.warning('La fecha "hasta" no puede ser anterior a "desde".');
+      return true;
+    }
+    return false;
   }
 
   clearFilters(): void {

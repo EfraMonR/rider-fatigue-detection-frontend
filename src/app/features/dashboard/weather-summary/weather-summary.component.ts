@@ -10,7 +10,7 @@ import { WeatherImpact } from '../../analysis/analysis.types';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [IonIcon],
   template: `
-    @if (weatherImpact && weatherImpact.severity !== 'none') {
+    @if (weatherImpact && (weatherImpact.severity === 'low' || weatherImpact.severity === 'moderate' || weatherImpact.severity === 'high')) {
       <div class="weather-row" [class]="'sev-' + weatherImpact.severity" role="note">
         <ion-icon name="cloud-outline"></ion-icon>
         <span>{{ weatherImpact.message }}</span>

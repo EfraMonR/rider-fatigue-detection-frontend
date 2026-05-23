@@ -10,7 +10,7 @@ export interface GeoPosition {
 export class GeolocationService {
   async getCurrentPosition(): Promise<GeoPosition | null> {
     try {
-      const position = await Geolocation.getCurrentPosition({ timeout: 5000 });
+      const position = await Geolocation.getCurrentPosition({ timeout: 15000, enableHighAccuracy: false });
       return {
         lat: position.coords.latitude,
         lon: position.coords.longitude,

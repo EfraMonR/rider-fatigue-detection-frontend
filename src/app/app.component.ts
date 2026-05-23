@@ -1,5 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
+import { pairwise, filter } from 'rxjs';
 import { IonApp, IonRouterOutlet } from '@ionic/angular/standalone';
 import { SplashScreen } from '@capacitor/splash-screen';
 import { StatusBar, Style } from '@capacitor/status-bar';
@@ -56,12 +57,31 @@ export class AppComponent implements OnInit {
         }
       }
     } else {
-      if (!publicRoutes.some(r => currentPath.startsWith(r))) {
+      if (!currentPath.startsWith('/offline-dashboard')) {
         await this.router.navigateByUrl('/offline-dashboard', { replaceUrl: true });
       }
+      this.network.startOfflinePoller();
+      this.listenForRecovery();
     }
 
     await SplashScreen.hide().catch(() => { /* web no-op */ });
+  }
+
+  private listenForRecovery(): void {
+    this.network.isOnline$.pipe(
+      pairwise(),
+      filter(([prev, curr]) => !prev && curr),
+    ).subscribe(async () => {
+      this.network.stopOfflinePoller();
+      const refreshed = await this.auth.refresh();
+      if (refreshed) {
+        await this.auth.loadProfile();
+        const target = this.auth.hasBaseline() ? '/tabs/dashboard' : '/onboarding';
+        await this.router.navigateByUrl(target, { replaceUrl: true });
+      } else {
+        await this.router.navigateByUrl('/login', { replaceUrl: true });
+      }
+    });
   }
 
   private async initStatusBar(): Promise<void> {

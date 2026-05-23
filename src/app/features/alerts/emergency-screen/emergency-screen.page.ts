@@ -8,6 +8,7 @@ import { addIcons } from 'ionicons';
 import { checkmarkCircleOutline, alertCircleOutline, refreshOutline, arrowBackOutline } from 'ionicons/icons';
 import { AlertsService } from '../alerts.service';
 import { HapticsService } from '../../../core/native/haptics.service';
+import { ProfileService } from '../../profile/profile.service';
 import { getErrorMessage } from '../../../core/errors/error-dictionary';
 import { AppError } from '../../../core/errors/app-error';
 
@@ -106,9 +107,12 @@ import { AppError } from '../../../core/errors/app-error';
   `],
 })
 export class EmergencyScreenPage implements OnInit {
-  private readonly alertsService = inject(AlertsService);
-  private readonly haptics       = inject(HapticsService);
-  private readonly router        = inject(Router);
+  private readonly alertsService  = inject(AlertsService);
+  private readonly haptics        = inject(HapticsService);
+  private readonly profileService = inject(ProfileService);
+  private readonly router         = inject(Router);
+
+  private readonly sessionId = (history.state as { session_id?: string }).session_id;
 
   readonly isSending     = signal(true);
   readonly isSent        = signal(false);
@@ -136,7 +140,9 @@ export class EmergencyScreenPage implements OnInit {
     this.isSent.set(false);
     this.errorMessage.set(null);
     try {
-      await this.alertsService.sendAlert();
+      const contacts = await this.profileService.getContacts();
+      const contactIds = contacts.map(c => c.id);
+      await this.alertsService.sendAlert(this.sessionId, contactIds);
       this.isSent.set(true);
     } catch (err) {
       const code = (err as AppError).code;

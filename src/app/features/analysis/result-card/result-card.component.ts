@@ -2,7 +2,7 @@ import { Component, Input, ChangeDetectionStrategy, inject } from '@angular/core
 import { Router } from '@angular/router';
 import { IonCard, IonCardContent, IonButton, IonIcon } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { warningOutline, alertCircleOutline } from 'ionicons/icons';
+import { warningOutline, mailOutline } from 'ionicons/icons';
 import { AnalysisResult } from '../analysis.types';
 import { TrafficLightComponent } from '../../dashboard/traffic-light/traffic-light.component';
 import { WeatherSummaryComponent } from '../../dashboard/weather-summary/weather-summary.component';
@@ -35,7 +35,13 @@ const STRESS_LABELS: Record<string, string> = {
           </div>
         </div>
 
-        @if (result.confidence_score < 80) {
+        @if (result.traffic_light === 'Yellow') {
+          <div class="low-confidence-notice" role="alert">
+            <ion-icon name="warning-outline"></ion-icon>
+            <span>Señales de fatiga moderada. Considera tomar un descanso antes de continuar.</span>
+          </div>
+        }
+        @if (result.traffic_light !== 'Yellow' && result.confidence_score < 80) {
           <div class="low-confidence-notice" role="alert">
             <ion-icon name="warning-outline"></ion-icon>
             <span>Resultados preliminares. Vuelve a intentarlo en un momento.</span>
@@ -51,10 +57,10 @@ const STRESS_LABELS: Record<string, string> = {
         }
 
         @if (result.traffic_light === 'Red') {
-          <ion-button expand="block" color="danger" class="emergency-btn" (click)="goToAlerts()">
-            <ion-icon name="alert-circle-outline" slot="start"></ion-icon>
-            Pedir ayuda
-          </ion-button>
+          <div class="auto-alert-notice" role="alert">
+            <ion-icon name="mail-outline"></ion-icon>
+            <span>Se notificó automáticamente a tus contactos de emergencia.</span>
+          </div>
         }
 
       </ion-card-content>
@@ -81,7 +87,14 @@ const STRESS_LABELS: Record<string, string> = {
       font-size: 13px; color: var(--ion-color-medium);
       border-top: 1px solid var(--ion-color-light); padding-top: 8px; margin-top: 8px;
     }
-    .emergency-btn { margin-top: 16px; }
+    .auto-alert-notice {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(var(--ion-color-danger-rgb), 0.08);
+      color: var(--ion-color-danger-shade);
+      padding: 10px 12px; border-radius: 8px;
+      font-size: 13px; margin-top: 12px;
+    }
+    .auto-alert-notice ion-icon { font-size: 18px; flex-shrink: 0; }
   `],
 })
 export class ResultCardComponent {
@@ -91,7 +104,7 @@ export class ResultCardComponent {
   private readonly router = inject(Router);
 
   constructor() {
-    addIcons({ warningOutline, alertCircleOutline });
+    addIcons({ warningOutline, mailOutline });
   }
 
   get stressLabel(): string {
@@ -99,6 +112,6 @@ export class ResultCardComponent {
   }
 
   goToAlerts(): void {
-    this.router.navigateByUrl('/emergency');
+    this.router.navigateByUrl('/emergency', { state: { session_id: this.result.session_id } });
   }
 }

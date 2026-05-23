@@ -1,10 +1,45 @@
-<app-header title="Estadísticas"></app-header>
+<app-header title="Estadísticas" [showLogout]="true"></app-header>
 
 <ion-content>
 
   <ion-refresher slot="fixed" (ionRefresh)="onRefresh($event)">
     <ion-refresher-content></ion-refresher-content>
   </ion-refresher>
+
+  @if (totalSessions() > 0) {
+    <div class="summary-cards ion-padding-horizontal ion-padding-top">
+      <div class="summary-card">
+        <span class="card-label">Total sesiones</span>
+        <span class="card-value">{{ totalSessions() }}</span>
+        <span class="card-sub">analizadas</span>
+      </div>
+      <div class="summary-card success">
+        <span class="card-label">Aptas para conducir</span>
+        <span class="card-value">{{ fitPercent() }}%</span>
+        <span class="card-sub">Verde + Amarillo</span>
+      </div>
+      <div class="summary-card danger">
+        <span class="card-label">No aptas</span>
+        <span class="card-value">{{ unfitPercent() }}%</span>
+        <span class="card-sub">Semáforo Rojo</span>
+      </div>
+      <div class="summary-card" [class.up]="trendDirection() === 'up'" [class.down]="trendDirection() === 'down'">
+        <span class="card-label">Tendencia de riesgo</span>
+        <span class="card-value">
+          @if (trendDirection() === 'up')     { ↑ }
+          @if (trendDirection() === 'down')   { ↓ }
+          @if (trendDirection() === 'stable') { → }
+          @if (!trendDirection())             { — }
+        </span>
+        <span class="card-sub">
+          @if (trendDirection() === 'up')     { riesgo en alza }
+          @if (trendDirection() === 'down')   { riesgo bajando }
+          @if (trendDirection() === 'stable') { riesgo estable }
+          @if (!trendDirection())             { sin datos suficientes }
+        </span>
+      </div>
+    </div>
+  }
 
   <ion-segment [value]="activeTab()" (ionChange)="onTabChange($event)" scrollable aria-label="Sección de estadísticas">
     <ion-segment-button value="trends">
@@ -94,14 +129,15 @@
 
       @if (correlations().length > 0) {
         <ion-list>
-          @for (item of correlations(); track item.factor) {
+          @for (item of correlations(); track item.weather_severity) {
             <ion-item>
               <ion-label class="ion-text-wrap">
-                <h3>{{ item.factor }}</h3>
-                <p>{{ item.description }}</p>
+                <h3>{{ severityLabel(item.weather_severity) }}</h3>
+                <p>{{ item.session_count }} sesiones · Riesgo promedio: {{ item.avg_risk_score.toFixed(1) }}%</p>
+                <p>🟢 {{ item.green_count }} &nbsp; 🟡 {{ item.yellow_count }} &nbsp; 🔴 {{ item.red_count }}</p>
               </ion-label>
-              <ion-badge slot="end" [color]="impactColor(item.impact)">
-                {{ item.impact }}
+              <ion-badge slot="end" [color]="severityColor(item.weather_severity)">
+                {{ item.weather_severity }}
               </ion-badge>
             </ion-item>
           }

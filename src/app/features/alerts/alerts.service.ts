@@ -9,8 +9,13 @@ export class AlertsService {
 
   readonly alertActive = signal(false);
 
-  async sendAlert(): Promise<AlertSendResponse> {
-    const res = await firstValueFrom(this.api.post<AlertSendResponse>('/alerts/send', {}));
+  async sendAlert(sessionId: string | undefined, contactIds: string[]): Promise<AlertSendResponse> {
+    const res = await firstValueFrom(
+      this.api.post<AlertSendResponse>('/alerts/send', {
+        session_id:  sessionId,
+        contact_ids: contactIds,
+      })
+    );
     this.alertActive.set(true);
     return res;
   }

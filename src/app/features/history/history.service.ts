@@ -44,4 +44,8 @@ export class HistoryService {
     await firstValueFrom(this.api.delete<void>(`/history/${id}`));
     await this.cache.invalidate('history:summary');
   }
+
+  async invalidateSummary(): Promise<void> {
+    await this.cache.invalidate('history:summary');
+  }
 }

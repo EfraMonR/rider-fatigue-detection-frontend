@@ -1,4 +1,5 @@
-import { Component, ChangeDetectionStrategy, signal, inject, OnInit } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal, computed, inject, OnInit } from '@angular/core';
+import { ViewWillEnter } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
 import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
@@ -73,7 +74,7 @@ const CACHE_TTL = 5 * 60 * 1000; // 5 min
     .empty-state p  { font-size: 14px; color: var(--ion-color-medium); margin: 0 0 20px; }
   `],
 })
-export class DashboardPage implements OnInit {
+export class DashboardPage implements OnInit, ViewWillEnter {
   readonly auth = inject(AuthService);
   private readonly api          = inject(ApiService);
   private readonly cache        = inject(CacheService);
@@ -83,11 +84,26 @@ export class DashboardPage implements OnInit {
   readonly latestResult   = signal<AnalysisResult | null>(null);
   readonly latestDate     = signal<string | null>(null);
 
+  readonly isFromToday = computed(() => {
+    const d = this.latestDate();
+    if (!d) return false;
+    const date = new Date(d);
+    const now  = new Date();
+    return date.getFullYear() === now.getFullYear() &&
+           date.getMonth()    === now.getMonth()    &&
+           date.getDate()     === now.getDate();
+  });
+
   constructor() {
     addIcons({ pulseOutline, informationCircleOutline });
   }
 
   async ngOnInit(): Promise<void> {
+    await this.loadLatest();
+  }
+
+  async ionViewWillEnter(): Promise<void> {
+    await this.cache.invalidate(CACHE_KEY);
     await this.loadLatest();
   }
 
@@ -103,7 +119,7 @@ export class DashboardPage implements OnInit {
       const cached = await this.cache.get<HistoryItem[]>(CACHE_KEY);
       if (cached) {
         this.latestDate.set(cached[0]?.timestamp ?? null);
-        this.latestResult.set(cached[0] as unknown as AnalysisResult ?? null);
+        this.latestResult.set(cached[0] ? { ...cached[0], session_id: cached[0].id } as unknown as AnalysisResult : null);
         return;
       }
       const res = await firstValueFrom(
@@ -112,7 +128,7 @@ export class DashboardPage implements OnInit {
       const list = res?.items ?? [];
       await this.cache.set(CACHE_KEY, list, CACHE_TTL);
       this.latestDate.set(list[0]?.timestamp ?? null);
-      this.latestResult.set(list[0] as unknown as AnalysisResult ?? null);
+      this.latestResult.set(list[0] ? { ...list[0], session_id: list[0].id } as unknown as AnalysisResult : null);
     } catch {
       this.notification.error('No se pudo cargar el último análisis.');
     } finally {

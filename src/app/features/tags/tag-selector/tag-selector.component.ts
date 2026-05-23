@@ -41,6 +41,10 @@ export class TagSelectorComponent implements OnInit {
   readonly tags = signal<UserTag[]>([]);
 
   async ngOnInit(): Promise<void> {
+    await this.reload();
+  }
+
+  async reload(): Promise<void> {
     try {
       this.tags.set(await this.profileService.getTags());
     } catch {

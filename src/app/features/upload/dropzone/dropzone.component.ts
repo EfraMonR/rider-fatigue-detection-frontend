@@ -137,6 +137,11 @@ export class DropzoneComponent {
     this.selectedFile.set(null);
   }
 
+  reset(): void {
+    this.selectedFile.set(null);
+    this.isDragOver.set(false);
+  }
+
   private emitFile(file: File): void {
     this.selectedFile.set(file);
     this.fileSelected.emit(file);

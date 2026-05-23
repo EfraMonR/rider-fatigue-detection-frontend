@@ -1,10 +1,11 @@
 import { Component, ChangeDetectionStrategy, signal, inject, OnInit, ViewChild } from '@angular/core';
+import { ViewWillEnter } from '@ionic/angular';
 import {
   IonContent, IonSegment, IonSegmentButton, IonLabel,
-  IonButton, IonSpinner, IonIcon, ModalController,
+  IonButton, IonSpinner, IonIcon, IonChip, ModalController,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { pulseOutline } from 'ionicons/icons';
+import { pulseOutline, locationOutline, locationSharp } from 'ionicons/icons';
 import { AppHeaderComponent } from '../../shared/components/app-header/app-header.component';
 import { DropzoneComponent } from './dropzone/dropzone.component';
 import { ManualFormComponent, ManualFormValue } from './manual-form/manual-form.component';
@@ -23,6 +24,7 @@ import { SyncQueueService } from '../../core/offline/sync-queue.service';
 import { getErrorMessage } from '../../core/errors/error-dictionary';
 import { AppError } from '../../core/errors/app-error';
 import { StatsService } from '../stats/stats.service';
+import { HistoryService } from '../history/history.service';
 
 const OFFLINE_FILE_LIMIT_MB = 1;
 
@@ -33,7 +35,7 @@ const OFFLINE_FILE_LIMIT_MB = 1;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     IonContent, IonSegment, IonSegmentButton, IonLabel,
-    IonButton, IonSpinner, IonIcon,
+    IonButton, IonSpinner, IonIcon, IonChip,
     AppHeaderComponent, DropzoneComponent, ManualFormComponent, ResultCardComponent,
     TagSelectorComponent,
   ],
@@ -51,7 +53,7 @@ const OFFLINE_FILE_LIMIT_MB = 1;
     }
   `],
 })
-export class UploadPage implements OnInit {
+export class UploadPage implements OnInit, ViewWillEnter {
   private readonly analysisService = inject(AnalysisService);
   private readonly profileService  = inject(ProfileService);
   private readonly geolocation     = inject(GeolocationService);
@@ -60,6 +62,7 @@ export class UploadPage implements OnInit {
   private readonly localInference  = inject(LocalInferenceService);
   private readonly syncQueue       = inject(SyncQueueService);
   private readonly statsService    = inject(StatsService);
+  private readonly historyService  = inject(HistoryService);
   private readonly modalCtrl       = inject(ModalController);
 
   readonly activeSegment  = signal<'file' | 'manual'>('file');
@@ -67,11 +70,13 @@ export class UploadPage implements OnInit {
   readonly result         = signal<AnalysisResult | null>(null);
   readonly pendingFile    = signal<File | null>(null);
   readonly selectedTagIds = signal<string[]>([]);
+  readonly geoStatus      = signal<'ok' | 'unavailable' | null>(null);
   @ViewChild(TagSelectorComponent) private tagSelector?: TagSelectorComponent;
+  @ViewChild(DropzoneComponent)    private dropzone?: DropzoneComponent;
   private userTags: UserTag[] = [];
 
   constructor() {
-    addIcons({ pulseOutline });
+    addIcons({ pulseOutline, locationOutline, locationSharp });
   }
 
   async ngOnInit(): Promise<void> {
@@ -80,6 +85,18 @@ export class UploadPage implements OnInit {
     } catch {
       // tags are optional, ignore fetch errors
     }
+  }
+
+  async ionViewWillEnter(): Promise<void> {
+    this.result.set(null);
+    this.pendingFile.set(null);
+    this.activeSegment.set('file');
+    this.selectedTagIds.set([]);
+    this.geoStatus.set(null);
+    this.dropzone?.reset();
+    await this.tagSelector?.reload();
+    const pos = await this.geolocation.getCurrentPosition();
+    this.geoStatus.set(pos ? 'ok' : 'unavailable');
   }
 
   onSegmentChange(event: Event): void {
@@ -211,7 +228,10 @@ export class UploadPage implements OnInit {
   private handleSuccess(result: AnalysisResult): void {
     this.result.set(result);
     this.statsService.invalidateAll();
-    if (result.confidence_score < 80) {
+    this.historyService.invalidateSummary();
+    if (result.traffic_light === 'Yellow') {
+      this.notification.warning('Señales de fatiga moderada. Considera tomar un descanso.');
+    } else if (result.confidence_score < 80) {
       this.notification.warning('Resultados preliminares. Vuelve a intentarlo en un momento.');
     }
   }
