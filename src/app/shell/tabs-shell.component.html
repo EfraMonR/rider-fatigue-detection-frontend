@@ -1,0 +1,32 @@
+<ion-tabs>
+  <app-alert-banner />
+  <app-offline-banner />
+
+  <ion-tab-bar slot="bottom">
+    <ion-tab-button tab="dashboard" href="/tabs/dashboard">
+      <ion-icon name="home-outline" />
+      <ion-label>Inicio</ion-label>
+    </ion-tab-button>
+
+    <ion-tab-button tab="upload" href="/tabs/upload">
+      <ion-icon name="pulse-outline" />
+      <ion-label>Análisis</ion-label>
+    </ion-tab-button>
+
+    <ion-tab-button tab="history" href="/tabs/history" style="position:relative">
+      <ion-icon name="time-outline" />
+      <ion-label>Historial</ion-label>
+      <app-pending-badge [count]="syncQueue.countPending()" />
+    </ion-tab-button>
+
+    <ion-tab-button tab="stats" href="/tabs/stats">
+      <ion-icon name="stats-chart-outline" />
+      <ion-label>Estadísticas</ion-label>
+    </ion-tab-button>
+
+    <ion-tab-button tab="profile" href="/tabs/profile">
+      <ion-icon name="person-outline" />
+      <ion-label>Perfil</ion-label>
+    </ion-tab-button>
+  </ion-tab-bar>
+</ion-tabs>

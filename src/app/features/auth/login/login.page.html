@@ -1,0 +1,55 @@
+<ion-content class="ion-padding">
+  <div class="brand-block">
+    <img src="assets/icons/isotipo.svg" alt="" class="brand-logo" aria-hidden="true"/>
+    <h1 class="brand-name">Alert Ride</h1>
+    <p class="brand-tagline">Evalúa tu aptitud antes de salir a rodar</p>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <ion-item [class.ion-invalid]="emailInvalid">
+      <ion-label position="floating">Email</ion-label>
+      <ion-input
+        type="email"
+        formControlName="email"
+        inputmode="email"
+        autocomplete="email"
+        aria-label="Email"
+      />
+      @if (emailInvalid) {
+        <ion-note slot="error">Ingresa un email válido.</ion-note>
+      }
+    </ion-item>
+
+    <ion-item [class.ion-invalid]="passwordInvalid" class="ion-margin-top">
+      <ion-label position="floating">Contraseña</ion-label>
+      <ion-input
+        type="password"
+        formControlName="password"
+        autocomplete="current-password"
+        aria-label="Contraseña"
+      />
+      @if (passwordInvalid) {
+        <ion-note slot="error">Ingresa tu contraseña.</ion-note>
+      }
+    </ion-item>
+
+    @if (errorCode()) {
+      <p class="error-msg" role="alert">{{ errorCode()! | errorMessage }}</p>
+    }
+
+    <ion-button
+      expand="block"
+      type="submit"
+      color="secondary"
+      class="ion-margin-top"
+      [disabled]="loading()"
+      [attr.aria-label]="loading() ? 'Iniciando sesión, espere...' : null"
+    >
+      @if (loading()) { <ion-spinner name="crescent" /> } @else { Iniciar sesión }
+    </ion-button>
+
+    <ion-button expand="block" fill="clear" routerLink="/register">
+      ¿No tienes cuenta? Regístrate
+    </ion-button>
+  </form>
+</ion-content>

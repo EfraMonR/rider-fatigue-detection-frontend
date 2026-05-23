@@ -1,0 +1,57 @@
+<app-header title="Inicio" [showLogout]="true"></app-header>
+
+<ion-content>
+
+  <ion-refresher slot="fixed" (ionRefresh)="onRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  @if (auth.profileStatus() === 'calibrating') {
+    <div class="calibration-banner" role="status" aria-live="polite">
+      <ion-icon name="information-circle-outline"></ion-icon>
+      <span>
+        Estableciendo tu perfil. Resultados preliminares
+        ({{ auth.sessionCount() }}/5 sesiones).
+      </span>
+    </div>
+  }
+
+  <div class="ion-padding">
+
+    @if (isLoading()) {
+      <app-skeleton-loader [lines]="4"></app-skeleton-loader>
+    }
+
+    @if (!isLoading() && latestResult() && isFromToday()) {
+      <div class="section-header">
+        <h3 class="section-title">Último análisis</h3>
+        <span class="section-date">{{ latestDate() | date:'HH:mm' }}</span>
+      </div>
+      <app-result-card [result]="latestResult()!"></app-result-card>
+    }
+
+    @if (!isLoading() && latestResult() && !isFromToday()) {
+      <div class="empty-state">
+        <ion-icon name="pulse-outline" class="empty-icon"></ion-icon>
+        <h3>¿Cómo te encuentras hoy?</h3>
+        <p>Tu último análisis fue el {{ latestDate() | date:'dd/MM/yyyy' }}. Realiza uno nuevo antes de salir.</p>
+        <ion-button [routerLink]="'/tabs/upload'" fill="outline">
+          Ir a Análisis
+        </ion-button>
+      </div>
+    }
+
+    @if (!isLoading() && !latestResult()) {
+      <div class="empty-state">
+        <ion-icon name="pulse-outline" class="empty-icon"></ion-icon>
+        <h3>Sin análisis recientes</h3>
+        <p>Carga tu primer archivo o ingresa datos manualmente en la pestaña Análisis.</p>
+        <ion-button [routerLink]="'/tabs/upload'" fill="outline">
+          Ir a Análisis
+        </ion-button>
+      </div>
+    }
+
+  </div>
+
+</ion-content>

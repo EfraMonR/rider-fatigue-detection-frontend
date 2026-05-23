@@ -1,0 +1,91 @@
+<ion-content class="ion-padding">
+  <div class="brand-block">
+    <img src="assets/icons/isotipo.svg" alt="" class="brand-logo" aria-hidden="true"/>
+    <h1 class="brand-name">Alert Ride</h1>
+    <p class="brand-sub">Crear cuenta</p>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <ion-item [class.ion-invalid]="nameInvalid">
+      <ion-label position="floating">Nombre</ion-label>
+      <ion-input
+        type="text"
+        formControlName="name"
+        autocomplete="name"
+        aria-label="Nombre"
+      />
+      @if (nameInvalid) {
+        <ion-note slot="error">Ingresa tu nombre (mínimo 2 caracteres).</ion-note>
+      }
+    </ion-item>
+
+    <ion-item [class.ion-invalid]="emailInvalid" class="ion-margin-top">
+      <ion-label position="floating">Email</ion-label>
+      <ion-input
+        type="email"
+        formControlName="email"
+        inputmode="email"
+        autocomplete="email"
+        aria-label="Email"
+      />
+      @if (emailInvalid) {
+        <ion-note slot="error">Ingresa un email válido.</ion-note>
+      }
+    </ion-item>
+
+    <ion-item [class.ion-invalid]="passwordInvalid" class="ion-margin-top">
+      <ion-label position="floating">Contraseña</ion-label>
+      <ion-input
+        type="password"
+        formControlName="password"
+        autocomplete="new-password"
+        aria-label="Contraseña"
+      />
+      @if (passwordInvalid) {
+        <ion-note slot="error">Mínimo 8 caracteres con al menos un carácter especial.</ion-note>
+      }
+    </ion-item>
+
+    <!-- Password strength indicator -->
+    @if (form.get('password')?.value) {
+      <div class="strength-bar ion-margin-top">
+        <div class="strength-bar__fill" [class]="'strength-bar__fill--' + passwordStrength"></div>
+        <span class="strength-bar__label">
+          {{ { weak: 'Débil', medium: 'Media', strong: 'Fuerte' }[passwordStrength] }}
+        </span>
+      </div>
+    }
+
+    <ion-item [class.ion-invalid]="confirmInvalid" class="ion-margin-top">
+      <ion-label position="floating">Confirmar contraseña</ion-label>
+      <ion-input
+        type="password"
+        formControlName="confirm"
+        autocomplete="new-password"
+        aria-label="Confirmar contraseña"
+      />
+      @if (confirmInvalid) {
+        <ion-note slot="error">Las contraseñas no coinciden.</ion-note>
+      }
+    </ion-item>
+
+    @if (errorCode()) {
+      <p class="error-msg" role="alert">{{ errorCode()! | errorMessage }}</p>
+    }
+
+    <ion-button
+      expand="block"
+      type="submit"
+      color="secondary"
+      class="ion-margin-top"
+      [disabled]="loading()"
+      [attr.aria-label]="loading() ? 'Creando cuenta, espere...' : null"
+    >
+      @if (loading()) { <ion-spinner name="crescent" /> } @else { Crear cuenta }
+    </ion-button>
+
+    <ion-button expand="block" fill="clear" routerLink="/login">
+      ¿Ya tienes cuenta? Inicia sesión
+    </ion-button>
+  </form>
+</ion-content>

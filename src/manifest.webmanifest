@@ -1,0 +1,24 @@
+{
+  "name": "Alert Ride",
+  "short_name": "Alert Ride",
+  "description": "Evalúa tu aptitud antes de salir a rodar.",
+  "start_url": "/tabs/dashboard",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1E3A8A",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "assets/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "assets/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable any"
+    }
+  ]
+}

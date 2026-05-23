@@ -1,0 +1,11 @@
+{
+  "version": "pipeline_fatiga_1D_v1",
+  "scaler": { "mean": 122.16095632, "std": 35.53217054 },
+  "kmeans": {
+    "n_clusters": 3,
+    "centers": [[-0.16780018], [1.27193102], [-1.58931707]],
+    "cluster_order_asc": [2, 0, 1]
+  },
+  "stress_thresholds": { "moderate": 0.4, "high": 0.7 },
+  "exported_at": "2026-05-20T19:00:00Z"
+}

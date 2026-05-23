@@ -1,0 +1,99 @@
+/* Core CSS required for Ionic components to work properly */
+@import "@ionic/angular/css/core.css";
+
+/* Basic CSS for apps built with Ionic */
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+
+/* Optional CSS utils */
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+// Use class-based dark mode so ThemeService controls it
+@import "@ionic/angular/css/palettes/dark.class.css";
+
+// Typography — self-hosted via @fontsource/inter (no external requests)
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+
+:root {
+  --ion-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+}
+
+// ──────────────────────────────────────────────
+// Mobile-first base: max 480px centrado
+// ──────────────────────────────────────────────
+ion-app {
+  max-width: var(--app-max-width);
+  margin: 0 auto;
+}
+
+// Safe-area padding for header and tab bar
+ion-toolbar {
+  --padding-top: var(--safe-top);
+}
+
+ion-tab-bar {
+  padding-bottom: var(--safe-bottom);
+}
+
+// Touch targets: minimum 48×48px (WCAG 2.5.5)
+ion-button,
+ion-tab-button,
+ion-back-button {
+  min-height: 48px;
+  min-width: 48px;
+}
+
+// Error messages in forms
+.error-msg {
+  color: var(--ion-color-danger);
+  font-size: 13px;
+  padding: 8px 16px 0;
+  margin: 0;
+}
+
+// Password strength bar
+.strength-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+
+  &__fill {
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    transition: background 0.3s;
+
+    &--weak   { background: var(--ion-color-danger); width: 33%; }
+    &--medium { background: var(--ion-color-warning); width: 66%; }
+    &--strong { background: var(--ion-color-success); width: 100%; }
+  }
+
+  &__label {
+    font-size: 12px;
+    color: var(--ion-color-medium);
+    min-width: 40px;
+  }
+}
+
+// Screen-reader only utility
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  border: 0;
+}

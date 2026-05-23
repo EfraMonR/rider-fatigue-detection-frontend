@@ -1,0 +1,70 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Bienvenida a Alert Ride</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <div class="welcome-section">
+    <ion-icon name="pulse-outline" class="welcome-icon"></ion-icon>
+    <h2>Configura tu perfil basal</h2>
+    <p>
+      Para personalizar tus resultados, necesitamos conocer tu ritmo cardíaco habitual.
+      Carga un archivo CSV con tus datos o ingresa los datos manualmente.
+    </p>
+  </div>
+
+  <ion-segment [value]="activeSegment()" (ionChange)="onSegmentChange($event)" aria-label="Modo de ingreso">
+    <ion-segment-button value="file">
+      <ion-label>Archivo</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="manual">
+      <ion-label>Manual</ion-label>
+    </ion-segment-button>
+  </ion-segment>
+
+  <div class="segment-content">
+
+    @if (activeSegment() === 'file') {
+      <app-dropzone
+        accept=".csv,.json"
+        [maxSizeMB]="10"
+        (fileSelected)="onFileSelected($event)">
+      </app-dropzone>
+
+      @if (pendingFile()) {
+        <ion-button
+          expand="block"
+          color="secondary"
+          class="analyze-btn"
+          [disabled]="isLoading()"
+          (click)="submitFileAnalysis()">
+          @if (isLoading()) {
+            <ion-spinner name="crescent" slot="start"></ion-spinner>
+            Analizando...
+          } @else {
+            <ion-icon name="checkmark-circle-outline" slot="start"></ion-icon>
+            Inicializar perfil
+          }
+        </ion-button>
+      }
+
+      @if (isLoading() && activeSegment() === 'file') {
+        <div class="analyzing-overlay" role="status" aria-live="polite">
+          <ion-spinner name="crescent"></ion-spinner>
+          <p>Analizando datos...</p>
+        </div>
+      }
+    }
+
+    @if (activeSegment() === 'manual') {
+      <app-manual-form
+        [isLoading]="isLoading()"
+        (submitForm)="onManualSubmit($event)">
+      </app-manual-form>
+    }
+
+  </div>
+
+</ion-content>
